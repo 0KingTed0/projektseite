@@ -1,0 +1,31 @@
+{
+ "version": 1,
+ "models": [
+  {
+   "file": "models/Projekt_ARC.ifc",
+   "name": "Projekt_ARC.ifc",
+   "cat": "arc"
+  },
+  {
+   "file": "models/Projekt_TWP.ifc",
+   "name": "Projekt_TWP.ifc",
+   "cat": "tra"
+  },
+  {
+   "file": "models/Projekt_HLS.ifc",
+   "name": "Projekt_HLS.ifc",
+   "cat": "hls"
+  },
+  {
+   "file": "models/Projekt_ELT.ifc",
+   "name": "Projekt_ELT.ifc",
+   "cat": "elt"
+  }
+ ],
+ "mapping": {},
+ "overrides": {},
+ "editor": {
+  "enabled": true,
+  "pw": null
+ }
+}

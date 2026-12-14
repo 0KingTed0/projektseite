@@ -1,0 +1,2203 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IFC Scroll Studio</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#f4efe7; --muted:#b4ada3; --line:rgba(255,255,255,.13);
+    --card:rgba(17,18,25,.72); --accent:#f0a86a; --accent2:#ffd3a8; --panelW:400px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:#0c0f18;color:var(--ink);font-family:Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  canvas#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:0;touch-action:none;cursor:grab}
+  canvas#gl.dragging{cursor:grabbing} canvas#gl.hover{cursor:pointer}
+  header{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:10px;
+    padding:14px clamp(14px,2.4vw,28px);background:linear-gradient(#0c0f18d0,#0c0f1800);pointer-events:none}
+  header > *{pointer-events:auto}
+  .brand{font-family:"Instrument Serif",serif;font-size:22px;letter-spacing:.2px;margin-right:auto;white-space:nowrap}
+  .brand i{color:var(--accent)}
+  .btn{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);
+    font:600 13px Manrope,sans-serif;padding:9px 14px;border-radius:999px;cursor:pointer;backdrop-filter:blur(10px);
+    -webkit-backdrop-filter:blur(10px);white-space:nowrap;transition:background .2s,border-color .2s}
+  .btn:hover{background:rgba(255,255,255,.12)}
+  .btn:disabled{opacity:.35;cursor:default}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#1b120a}
+  .btn.primary:hover{background:var(--accent2)}
+  .btn.icon{width:36px;height:36px;padding:0;display:inline-grid;place-items:center;font-size:16px}
+  .toggle{display:flex;align-items:center;gap:8px;font:600 13px Manrope;cursor:pointer;user-select:none;
+    padding:7px 12px 7px 8px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .toggle .sw{width:30px;height:18px;border-radius:9px;background:#4b4d57;position:relative;transition:background .2s}
+  .toggle .sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .2s}
+  .toggle.on .sw{background:var(--accent)} .toggle.on .sw::after{transform:translateX(12px)}
+
+  /* Panel */
+  #panel{position:fixed;z-index:10;left:clamp(14px,2.4vw,28px);top:74px;bottom:20px;width:var(--panelW);
+    background:var(--card);border:1px solid var(--line);border-radius:22px;
+    backdrop-filter:blur(20px) saturate(1.2);-webkit-backdrop-filter:blur(20px) saturate(1.2);
+    display:flex;flex-direction:column;overflow:hidden}
+  .pv{display:none;flex-direction:column;min-height:0;flex:1;overflow:auto;padding:24px 24px 20px;animation:fade .45s ease}
+  .pv.show{display:flex}
+  .pv > *{flex-shrink:0}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .eyebrow{font:700 11px Manrope;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+  h1,h2{font-family:"Instrument Serif",serif;font-weight:400;margin:.2em 0 .25em;line-height:1.02}
+  h1{font-size:44px} h2{font-size:40px}
+  h3{font:700 11px Manrope;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:22px 0 10px}
+  p{color:var(--muted);line-height:1.55;font-size:14.5px;margin:.3em 0}
+  .addr{display:flex;gap:8px;align-items:flex-start;color:#e3d9cc;font-size:14px;margin-top:4px}
+  .addr svg{flex:none;margin-top:2px}
+  .facts{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:18px}
+  .fact{background:rgba(14,15,21,.78);padding:12px 14px}
+  .fact b{display:block;font-family:"Instrument Serif",serif;font-weight:400;font-size:28px;line-height:1.05}
+  .fact span{font-size:11.5px;color:var(--muted);letter-spacing:.04em}
+  .floors{display:grid;gap:8px}
+  .floor{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:12px;text-align:left;width:100%;
+    border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);border-radius:14px;padding:10px 12px;cursor:pointer;
+    font:inherit;transition:background .2s,border-color .2s,transform .2s}
+  .floor:hover,.floor.hot{background:rgba(240,168,106,.12);border-color:rgba(240,168,106,.55)}
+  .floor .lv{font-family:"Instrument Serif",serif;font-size:24px;text-align:center;color:var(--accent2)}
+  .floor .nm{font-weight:600;font-size:14.5px}
+  .floor .sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .floor .go{color:var(--muted);font-size:18px}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:14px;display:flex;gap:8px;align-items:center}
+  .navrow{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+  .navrow .sp{flex:1}
+  .rooms{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+  .rooms li{display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:center;font-size:14px;cursor:pointer;
+    padding:8px 10px;border-radius:12px;border:1px solid transparent;transition:background .2s,border-color .2s}
+  .rooms li:hover{background:rgba(255,255,255,.05)}
+  .rooms li.on{background:rgba(240,168,106,.12);border-color:rgba(240,168,106,.5)}
+  .rooms .dot{width:12px;height:12px;border-radius:4px}
+  .rooms .k{font-size:11.5px;color:var(--muted)}
+  .rooms .a{font-variant-numeric:tabular-nums}
+  .tag{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin-left:6px;color:var(--muted)}
+  .tag.warn{border-color:#a2643b;color:#f0b48a}
+  .total{margin-top:10px;padding:10px 10px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-size:14px}
+  details{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+  summary{cursor:pointer;font-weight:600;font-size:13.5px}
+  details li{color:var(--muted);font-size:13px;line-height:1.55;margin:4px 0}
+  code{font-size:12px;background:rgba(255,255,255,.08);padding:1px 5px;border-radius:5px;color:var(--accent2)}
+  .grab{display:none}
+
+  #labels{position:fixed;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+  .lbl{position:absolute;transform:translate(-50%,-50%);text-align:center;white-space:nowrap;
+    font:600 12px Manrope;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.85);transition:opacity .25s;cursor:pointer}
+  .lbl small{display:block;font-weight:500;font-size:11px;color:#f3e3d2}
+  .lbl.on{color:var(--accent2);font-size:13.5px}
+  .lbl.storey{transform:translate(0,-50%);font-size:13px;display:flex;align-items:center;gap:8px;padding:6px 10px 6px 0}
+  .lbl.storey::before{content:"";width:26px;height:1px;background:rgba(255,255,255,.6);transition:width .2s,background .2s}
+  .lbl.storey.hot{color:var(--accent2)} .lbl.storey.hot::before{width:40px;background:var(--accent)}
+
+  .overlay{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;
+    background:rgba(8,10,16,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:24px}
+  .overlay.show{display:flex}
+  .overlay .box{max-width:420px;text-align:center}
+  .spinner{width:38px;height:38px;border-radius:50%;border:3px solid rgba(255,255,255,.15);border-top-color:var(--accent);
+    margin:0 auto 18px;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #drop .box{border:2px dashed var(--accent);border-radius:24px;padding:48px 36px}
+
+  @media (max-width:820px){
+    .brand{font-size:19px} .toggle .lbl-long{display:none} .btn{padding:8px 12px}
+    #panel{left:0;right:0;bottom:0;top:auto;width:auto;height:46vh;border-radius:22px 22px 0 0;border-bottom:none}
+    .pv{padding:8px 18px 18px}
+    #pvOverview .floorsec{order:1} #pvOverview .facts{order:2} #pvOverview .hint{order:3} #pvOverview details{order:4}
+    .grab{display:block;width:40px;height:4px;border-radius:2px;background:rgba(255,255,255,.25);margin:8px auto 4px;flex:none}
+    h1{font-size:34px} h2{font-size:32px}
+    .fact b{font-size:23px} .fact{padding:10px 12px}
+  }
+  /* --- Fachmodelle, Steckbriefe, Grundriss --- */
+  #layerbar{position:fixed;z-index:12;top:72px;right:clamp(14px,2.4vw,28px);display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - var(--panelW) - 80px)}
+  .lchip{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:rgba(17,18,25,.6);color:var(--muted);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:999px;padding:7px 12px;font:600 12.5px Manrope;cursor:pointer;white-space:nowrap;transition:all .2s}
+  .lchip i{width:10px;height:10px;border-radius:50%;background:var(--c);opacity:.35;transition:opacity .2s}
+  .lchip.on{color:var(--ink);border-color:color-mix(in srgb,var(--c) 70%,transparent);background:color-mix(in srgb,var(--c) 16%,rgba(17,18,25,.7))}
+  .lchip.on i{opacity:1}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;background:rgba(255,255,255,.04);margin:12px 0 2px}
+  .seg button{appearance:none;border:0;background:transparent;color:var(--muted);font:600 12.5px Manrope;padding:7px 14px;border-radius:999px;cursor:pointer}
+  .seg button.on{background:var(--accent);color:#1b120a}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:13.5px;margin:0}
+  .kv dt{color:var(--muted)} .kv dd{margin:0;color:var(--ink)}
+  .list{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+  .list li{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:7px 10px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+  .list li:hover{background:rgba(255,255,255,.05)}
+  .list li span:last-child{color:var(--muted);text-align:right}
+  .typechip{display:inline-flex;align-items:center;gap:6px;font:700 11px Manrope;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+  .typechip i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+  .small{font-size:12.5px;color:var(--muted)}
+  #dims{position:fixed;inset:0;z-index:4;pointer-events:none;width:100vw;height:100vh;overflow:visible}
+  #dims text{font:600 12px Manrope;fill:#fff;paint-order:stroke;stroke:rgba(10,12,18,.85);stroke-width:4px}
+  #compass{position:fixed;z-index:6;right:clamp(14px,2.4vw,28px);bottom:22px;width:54px;height:54px;border-radius:50%;
+    background:rgba(17,18,25,.62);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:grid;place-items:center}
+  #compass svg{transition:none}
+  /* Modell-Verwaltung */
+  #mgr .box{max-width:620px;width:100%;text-align:left;background:#14161e;border:1px solid var(--line);border-radius:22px;padding:22px;max-height:86vh;overflow:auto}
+  .mrow{display:grid;grid-template-columns:1fr 200px 34px;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+  .mrow .fn{font-weight:600;font-size:14px;word-break:break-all}
+  .mrow .why{font-size:12px;color:var(--muted);margin-top:2px}
+  .mrow.new .fn::before{content:"NEU";font:700 10px Manrope;letter-spacing:.1em;color:#1b120a;background:var(--accent);border-radius:5px;padding:2px 5px;margin-right:8px}
+  select{appearance:none;background:rgba(255,255,255,.06) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23b4ada3'/%3E%3C/svg%3E") no-repeat right 12px center;
+    color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 30px 9px 12px;font:600 13px Manrope;width:100%}
+  select option{background:#1a1c24}
+  .mbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;justify-content:flex-end;position:sticky;bottom:-22px;background:#14161e;padding:10px 0 4px}
+  .lbl-short{display:none}
+  /* --- Bearbeiter / Bauherr --- */
+  .ed-only{display:none!important}
+  body.editor .ed-only{display:inline-flex!important}
+  body.editor .ed-only.blk{display:block!important}
+  .edbadge{font:700 10.5px Manrope;letter-spacing:.14em;text-transform:uppercase;color:#1b120a;background:var(--accent);border-radius:6px;padding:4px 7px;align-items:center}
+  #draftState{font-size:11.5px;color:var(--muted);transition:color .3s;align-items:center}
+  #draftState.flash{color:var(--accent2)}
+  .pen{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--accent2);width:24px;height:24px;border-radius:7px;
+    font-size:12px;line-height:1;cursor:pointer;margin-left:8px;vertical-align:middle;padding:0}
+  .pen:hover{background:rgba(240,168,106,.25)}
+  .pen.man{background:rgba(240,168,106,.3);border-color:var(--accent)}
+  .pen.hid{opacity:.6}
+  .fact{position:relative}
+  body.editor:not(.preview) .fact{padding-right:36px}
+  .fact .pen{position:absolute;top:8px;right:8px;margin:0}
+  h1 .pen,h2 .pen{width:28px;height:28px;font-size:14px;transform:translateY(-6px)}
+  .is-hidden{opacity:.38;text-decoration:line-through}
+  .fact.is-hidden b,.fact.is-hidden span{opacity:.38;text-decoration:line-through}
+  .addf{margin-top:10px;font-size:12px;padding:7px 12px;border-style:dashed}
+  .dlg .box{max-width:520px;width:100%;text-align:left;background:#14161e;border:1px solid var(--line);border-radius:22px;padding:22px;max-height:88vh;overflow:auto}
+  .dlg label{display:block;font-size:12px;color:var(--muted);margin:14px 0 6px;letter-spacing:.03em}
+  .dlg input[type=text],.dlg input[type=password],.dlg textarea{width:100%;background:rgba(255,255,255,.06);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:500 14px Manrope}
+  .dlg textarea{min-height:64px;resize:vertical}
+  .sugg{border:1px dashed rgba(240,168,106,.45);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:13.5px}
+  .sugg .src{font-size:11.5px;color:var(--muted);margin-top:4px}
+  .chk{display:flex;gap:9px;align-items:center;font-size:13.5px;margin-top:10px;color:var(--ink)}
+  .chk input{accent-color:var(--accent);width:16px;height:16px}
+  .err{color:#ff9a7a;font-size:13px;margin-top:10px}
+  @media (max-width:820px){
+    #layerbar{top:58px;left:0;right:0;max-width:none;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding:0 14px 6px;scrollbar-width:none}
+    #compass{top:104px;bottom:auto;right:12px;width:44px;height:44px}
+    .mrow{grid-template-columns:1fr 34px}.mrow select{grid-column:1/2}
+    .hdr-models .lbl-long,.brand .lbl-long{display:none} .hdr-models .lbl-short{display:inline}
+    header{gap:7px} .brand{font-size:18px} header .btn{padding:8px 11px} .toggle{padding:6px 10px 6px 7px}
+    #pvOverview .modelsec{order:5}
+    body.editor .brand,body.editor #draftState,body.editor .edbadge{display:none!important}
+    body.editor header{overflow-x:auto;scrollbar-width:none} body.editor header > *{flex:none}
+  }
+</style>
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<svg id="dims"></svg>
+<div id="labels"></div>
+<div id="layerbar"></div>
+<div id="compass" title="Norden"><svg width="34" height="34" viewBox="-17 -17 34 34" id="compassRose"><path d="M0 -13 L5 3 L0 0 L-5 3 Z" fill="#f0a86a"/><path d="M0 13 L5 3 L0 0 L-5 3 Z" fill="rgba(255,255,255,.35)"/><text x="0" y="-5.5" text-anchor="middle" font-size="0" fill="#fff">N</text></svg></div>
+
+<header>
+  <div class="brand">IFC <i>Scroll</i><span class="lbl-long"> Studio</span></div>
+  <div class="toggle on" id="furnToggle" role="switch" aria-checked="true" tabindex="0">
+    <span class="sw"></span><span><span class="lbl-long">Beispiel-</span>Möbel</span>
+  </div>
+  <span class="edbadge ed-only">Bearbeiter</span>
+  <span id="draftState" class="ed-only"></span>
+  <span style="flex:1"></span>
+  <div class="toggle ed-only" id="previewToggle" role="switch" tabindex="0" title="So sieht es der Bauherr"><span class="sw"></span><span>Bauherr-<span class="lbl-long">Vorschau</span><span class="lbl-short">Sicht</span></span></div>
+  <button class="btn hdr-models ed-only" id="modelsBtn"><span class="lbl-long">Fachmodelle</span><span class="lbl-short">Modelle</span></button>
+  <button class="btn ed-only" id="uploadBtn">+ IFC</button>
+  <button class="btn primary ed-only" id="exportBtn">Exportieren</button>
+  <input type="file" id="file" accept=".ifc" multiple hidden>
+</header>
+
+<aside id="panel">
+  <div class="grab"></div>
+  <div class="pv show" id="pvOverview">
+    <div class="eyebrow">Projekt</div>
+    <h1 id="ovTitle">Wird geladen…</h1>
+    <p id="ovSub"></p>
+    <div class="addr" id="ovAddr" hidden></div>
+    <div class="facts" id="ovFacts"></div>
+    <div id="ovFactsAdd"></div>
+    <div class="floorsec"><h3>Geschoss wählen</h3>
+    <div class="floors" id="ovFloors"></div></div>
+    <div class="hint">↻ Ziehen zum Drehen · Zoomen mit Mausrad oder zwei Fingern · Geschoss im Modell antippen</div>
+    <div class="modelsec" id="ovModelsSec" hidden><h3>Fachmodelle</h3>
+    <ul class="list" id="ovModels"></ul></div>
+  </div>
+  <div class="pv" id="pvStorey">
+    <div class="navrow">
+      <button class="btn" id="backBtn">‹ Übersicht</button>
+      <span class="sp"></span>
+      <button class="btn icon" id="downBtn" title="Geschoss darunter" aria-label="Geschoss darunter">↓</button>
+      <button class="btn icon" id="upBtn" title="Geschoss darüber" aria-label="Geschoss darüber">↑</button>
+    </div>
+    <div class="eyebrow" id="stEyebrow">Geschoss</div>
+    <h2 id="stTitle">Geschoss</h2>
+    <div class="seg" id="viewSeg"><button data-v="3d" class="on">3D-Ansicht</button><button data-v="plan">Grundriss</button></div>
+    <div class="facts" id="stFacts"></div>
+    <h3>Räume</h3>
+    <ul class="rooms" id="stRooms"></ul>
+    <div class="total" id="stTotal"></div>
+    <p class="small" style="margin-top:14px">Tipp: Wand, Fenster oder Gerät im Modell antippen, um Maße und Infos zu sehen.</p>
+  </div>
+  <div class="pv" id="pvDetail">
+    <div class="navrow"><button class="btn" id="detailBack">‹ Zurück</button><span class="sp"></span></div>
+    <div class="typechip" id="dtType"><i></i><span></span></div>
+    <h2 id="dtTitle">Bauteil</h2>
+    <div class="facts" id="dtFacts"></div>
+    <div id="dtBody"></div>
+  </div>
+</aside>
+
+<div class="overlay" id="loader"><div class="box"><div class="spinner"></div><div id="loaderText">IFC wird verarbeitet…</div><p id="loaderSub"></p><button class="btn" id="loaderClose" style="display:none;margin-top:14px">Schließen</button></div></div>
+<div class="overlay" id="drop"><div class="box"><h2>IFC hier ablegen</h2><p>Die Datei bleibt auf deinem Gerät.</p></div></div>
+<div class="overlay" id="mgr"><div class="box">
+  <div class="eyebrow">Fachmodelle</div>
+  <h2 id="mgrTitle" style="font-size:34px">Modelle verwalten</h2>
+  <p class="small" id="mgrHint">Jede IFC bekommt eine Kategorie. Alle Modelle werden passgenau übereinandergelegt und lassen sich einzeln ein- und ausschalten.</p>
+  <div id="mgrList"></div>
+  <div class="mbtns">
+    <button class="btn" id="mgrSample">Beispielprojekt laden</button>
+    <button class="btn" id="mgrAdd">+ IFC hinzufügen</button>
+    <span style="flex:1"></span>
+    <button class="btn" id="mgrCancel">Abbrechen</button>
+    <button class="btn primary" id="mgrOk">Übernehmen</button>
+  </div>
+</div></div>
+
+<div class="overlay dlg" id="fieldDlg"><div class="box">
+  <div class="eyebrow" id="fdCtx">Feld</div>
+  <h2 id="fdTitle" style="font-size:32px">Feld bearbeiten</h2>
+  <div id="fdLabelRow"><label for="fdLabel">Bezeichnung</label><input type="text" id="fdLabel" placeholder="z. B. Fertigstellung"></div>
+  <label for="fdValue">Wert (sieht der Bauherr)</label>
+  <textarea id="fdValue" rows="2"></textarea>
+  <div class="sugg" id="fdSuggest"><div><b>Vorschlag aus dem Modell:</b> <span id="fdAuto"></span></div><div class="src" id="fdSrc"></div>
+    <button class="btn" id="fdUseAuto" style="margin-top:8px;font-size:12px;padding:6px 11px">Vorschlag übernehmen</button></div>
+  <div id="fdParamRow"><label for="fdParam">IFC-Parameter für dieses Feld <span id="fdScope"></span></label><select id="fdParam"></select></div>
+  <div id="fdHideRow">
+    <label class="chk"><input type="checkbox" id="fdHide"> Hier für den Bauherrn ausblenden</label>
+    <label class="chk"><input type="checkbox" id="fdHideAll"> <span id="fdHideAllLbl">Überall ausblenden</span></label>
+  </div>
+  <div class="mbtns"><button class="btn" id="fdDelete">Löschen</button><span style="flex:1"></span><button class="btn" id="fdCancel">Abbrechen</button><button class="btn primary" id="fdSave">Speichern</button></div>
+</div></div>
+<div class="overlay dlg" id="pwDlg"><div class="box">
+  <div class="eyebrow">Bearbeiter</div><h2 style="font-size:32px">Passwort</h2>
+  <p class="small">Dieser Bereich ist für den Planer.</p>
+  <input type="password" id="pwIn" autocomplete="current-password" aria-label="Passwort">
+  <div class="err" id="pwErr" hidden>Passwort stimmt nicht.</div>
+  <div class="mbtns"><button class="btn" id="pwCancel">Zur Projektseite</button><button class="btn primary" id="pwOk">Öffnen</button></div>
+</div></div>
+<div class="overlay dlg" id="expDlg"><div class="box">
+  <div class="eyebrow">Veröffentlichen</div><h2 style="font-size:32px">Paket für deinen Webspace</h2>
+  <p class="small">Du bekommst eine Zip-Datei mit der fertigen Projektseite, allen IFC-Modellen und deinen Änderungen. Entpacken und auf den Webspace hochladen – fertig. Der Bauherr braucht kein Konto.</p>
+  <label class="chk"><input type="checkbox" id="expEditor" checked> Bearbeiter-Zugang mitliefern (bearbeiten.html)</label>
+  <label for="expPw">Passwort für den Bearbeiter-Zugang (optional)</label>
+  <input type="password" id="expPw" autocomplete="new-password" placeholder="leer lassen = ohne Passwort bzw. bisheriges behalten">
+  <p class="small" style="margin-top:8px">Einfacher Schutz: Ohne Passwort kann jeder mit der Adresse bearbeiten.html öffnen – Änderungen landen aber nur in dessen eigenem Browser, nie auf deinem Webspace.</p>
+  <div class="err" id="expErr" hidden></div>
+  <div class="mbtns"><button class="btn" id="discardBtn">Entwurf verwerfen</button><span style="flex:1"></span><button class="btn" id="expCancel">Abbrechen</button><button class="btn primary" id="expGo">Paket herunterladen</button></div>
+</div></div>
+
+<script type="module">
+import * as THREE from 'three';
+import * as fflate from './fflate.js';
+import { RoomEnvironment } from './RoomEnvironment.js';
+import * as WebIFC from './web-ifc-api.js';
+
+/* ------------------------------------------------------------------ *
+ *  Renderer & Szene                                                   *
+ * ------------------------------------------------------------------ */
+const canvas = document.getElementById('gl');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
+catch (e){
+  document.body.insertAdjacentHTML('beforeend', '<div class="overlay show" style="z-index:99"><div class="box"><h2>3D-Ansicht nicht verfügbar</h2><p>Dieser Browser bzw. diese Vorschau erlaubt keine 3D-Grafik (WebGL). Bitte die Seite in einem normalen Browser wie Chrome, Safari oder Firefox öffnen.</p></div></div>');
+  throw e;
+}
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.localClippingEnabled = true;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 5000);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.35;
+
+// Abendhimmel
+const sky = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, fog: false,
+  uniforms: { top: { value: new THREE.Color('#0b1430') }, mid: { value: new THREE.Color('#3a4772') },
+              hor: { value: new THREE.Color('#f0a067') }, gnd: { value: new THREE.Color('#151720') } },
+  vertexShader: `varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader: `uniform vec3 top,mid,hor,gnd; varying vec3 vP;
+    void main(){ float h = normalize(vP).y;
+      vec3 c = mix(hor, mid, smoothstep(0.0, 0.22, h)); c = mix(c, top, smoothstep(0.18, 0.75, h));
+      c = mix(c, gnd, smoothstep(0.0, -0.08, h));
+      gl_FragColor = vec4(c, 1.0);
+      #include <colorspace_fragment>
+    }`
+}));
+sky.renderOrder = -1; sky.frustumCulled = false;
+scene.add(sky);
+scene.fog = new THREE.Fog('#3b3442', 100, 600);
+
+const hemi = new THREE.HemisphereLight('#a9bcff', '#4b3a2e', 0.7);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight('#ffb37a', 3.0);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.bias = -0.0004;
+scene.add(sun, sun.target);
+const fill = new THREE.DirectionalLight('#8fa8ff', 0.35);
+scene.add(fill, fill.target);
+
+const ground = new THREE.Mesh(new THREE.CircleGeometry(1, 64), new THREE.MeshStandardMaterial({ color: '#1c1f27', roughness: .95 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
+scene.add(ground);
+
+/* ------------------------------------------------------------------ *
+ *  Hilfen: Geometrie-Puffer                                           *
+ * ------------------------------------------------------------------ */
+class Buf {
+  constructor(){ this.p = []; this.n = []; this.i = []; }
+  get count(){ return this.p.length / 3; }
+  geometry(){
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
+    g.setIndex(this.i);
+    g.computeBoundingSphere(); g.computeBoundingBox();
+    return g;
+  }
+}
+// Quader, um Y gedreht (theta), Boden bei y0
+function pushBox(b, cx, y0, cz, w, h, d, theta = 0){
+  const c = Math.cos(theta), s = Math.sin(theta);
+  const tr = (x, z) => [cx + x * c + z * s, cz - x * s + z * c];
+  const hw = w / 2, hd = d / 2, y1 = y0 + h;
+  const faces = [
+    [[1,0,0], [[hw,hd],[hw,-hd]], 'x'], [[-1,0,0], [[-hw,-hd],[-hw,hd]], 'x'],
+    [[0,0,1], [[-hw,hd],[hw,hd]], 'z'], [[0,0,-1], [[hw,-hd],[-hw,-hd]], 'z'],
+  ];
+  for (const [nrm, [a, bb]] of faces){
+    const base = b.count;
+    const [ax, az] = tr(a[0], a[1]), [bx, bz] = tr(bb[0], bb[1]);
+    const nx = nrm[0] * c + nrm[2] * s, nz = -nrm[0] * s + nrm[2] * c;
+    b.p.push(ax, y0, az, bx, y0, bz, bx, y1, bz, ax, y1, az);
+    for (let k = 0; k < 4; k++) b.n.push(nx, 0, nz);
+    b.i.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  }
+  for (const [yy, ny] of [[y1, 1], [y0, -1]]){
+    const base = b.count;
+    const pts = ny > 0 ? [[-hw,hd],[hw,hd],[hw,-hd],[-hw,-hd]] : [[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]];
+    for (const [x, z] of pts){ const [X, Z] = tr(x, z); b.p.push(X, yy, Z); b.n.push(0, ny, 0); }
+    b.i.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  }
+}
+function pushCyl(b, cx, y0, cz, r, h, seg = 18){
+  const y1 = y0 + h, base = b.count;
+  for (let k = 0; k <= seg; k++){
+    const a = k / seg * Math.PI * 2, x = Math.cos(a), z = Math.sin(a);
+    b.p.push(cx + x * r, y0, cz + z * r, cx + x * r, y1, cz + z * r); b.n.push(x, 0, z, x, 0, z);
+  }
+  for (let k = 0; k < seg; k++){ const o = base + k * 2; b.i.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); }
+  for (const [yy, ny] of [[y1, 1], [y0, -1]]){
+    const c0 = b.count; b.p.push(cx, yy, cz); b.n.push(0, ny, 0);
+    for (let k = 0; k <= seg; k++){ const a = k / seg * Math.PI * 2; b.p.push(cx + Math.cos(a) * r, yy, cz + Math.sin(a) * r); b.n.push(0, ny, 0); }
+    for (let k = 0; k < seg; k++) ny > 0 ? b.i.push(c0, c0 + k + 2, c0 + k + 1) : b.i.push(c0, c0 + k + 1, c0 + k + 2);
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ *  Raumtyp-Erkennung                                                  *
+ * ------------------------------------------------------------------ */
+const KINDS = {
+  wohnen:   { label: 'Wohnen',        color: '#e9a86b' },
+  essen:    { label: 'Essen',         color: '#d98b5f' },
+  kueche:   { label: 'Küche',         color: '#c9a35a' },
+  schlafen: { label: 'Schlafen',      color: '#8fa6d8' },
+  kinder:   { label: 'Kinderzimmer',  color: '#a6c88a' },
+  bad:      { label: 'Bad',           color: '#79c1c8' },
+  wc:       { label: 'WC',            color: '#79c1c8' },
+  arbeiten: { label: 'Arbeiten',      color: '#b59ad6' },
+  flur:     { label: 'Flur',          color: '#a8a39b' },
+  terrasse: { label: 'Terrasse',      color: '#7fae7a' },
+  abstell:  { label: 'Abstellraum',   color: '#8d8a84' },
+};
+const norm = s => String(s).toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss');
+function classify(str){
+  if (!str) return null;
+  const s = norm(str);
+  const R = [
+    ['kinder', /kind|child|kid|nursery/], ['wc', /\bwc\b|toilet|gaeste-?wc/],
+    ['bad', /bad|bath|dusche|shower|sanitaer/], ['kueche', /kueche|kuche|kitchen|koch/],
+    ['wohnen', /wohn|living|lounge|salon|family/], ['essen', /ess|dining/],
+    ['schlafen', /schlaf|bed|eltern|master|gast|guest/], ['arbeiten', /arbeit|buero|office|study|studio/],
+    ['terrasse', /terrass|balkon|loggia|terrace|balcony|dachgarten|patio/],
+    ['flur', /flur|diele|gang|corridor|hall|entree|foyer|treppenhaus/],
+    ['abstell', /abstell|lager|storage|hwr|hauswirtschaft|technik|keller/],
+  ];
+  for (const [k, re] of R) if (re.test(s)) return k;
+  return null;
+}
+const TYPE_PROPS = ['raumtyp','roomtype','room type','raumart','raumnutzung','nutzung','nutzungsart','occupancytype','usage','category','reference'];
+
+
+/* ------------------------------------------------------------------ *
+ *  Fachmodelle: Kategorien & Systeme                                  *
+ * ------------------------------------------------------------------ */
+const CATS = {
+  arc: { label: 'Architektur', short: 'ARC' },
+  tra: { label: 'Statik / Tragwerk', short: 'TWP' },
+  hls: { label: 'HLS – Heizung, Lüftung, Sanitär', short: 'HLS' },
+  elt: { label: 'Elektro', short: 'ELT' },
+  oth: { label: 'Sonstiges', short: 'SON' },
+};
+const SYS = {
+  arc: { label: 'Architektur', color: '#e8dccb', cat: 'arc' },
+  tra: { label: 'Statik', color: '#8fa0b8', cat: 'tra' },
+  hzg: { label: 'Heizung', color: '#e0533d', cat: 'hls' },
+  lue: { label: 'Lüftung', color: '#4a90e2', cat: 'hls' },
+  san: { label: 'Sanitär', color: '#2fb39b', cat: 'hls' },
+  hls: { label: 'HLS', color: '#c46bd6', cat: 'hls' },
+  elt: { label: 'Elektro', color: '#f2c230', cat: 'elt' },
+  oth: { label: 'Sonstiges', color: '#a78bfa', cat: 'oth' },
+};
+const SYS_ORDER = ['arc', 'tra', 'hzg', 'lue', 'san', 'hls', 'elt', 'oth'];
+const sysOn = { arc: true, tra: false, hzg: false, lue: false, san: false, hls: false, elt: false, oth: false };
+
+const tokRe = (words) => new RegExp('(^|[^a-z])(' + words.join('|') + ')([^a-z]|$)');
+const NAME_RULES = [
+  ['hls', tokRe(['hls', 'hlk', 'hlks', 'tga', 'mep', 'hvac', 'hzg', 'heiz', 'heizung', 'lue', 'lueftung', 'lft', 'san', 'sanitaer', 'sanitar', 'plumbing', 'mech', 'haustechnik'])],
+  ['elt', tokRe(['elt', 'el', 'elektro', 'elektrotechnik', 'elec', 'electrical', 'etech'])],
+  ['tra', tokRe(['twp', 'tw', 'tra', 'trag', 'tragwerk', 'statik', 'stat', 'str', 'struct', 'structural', 'sta', 'rohbau'])],
+  ['arc', tokRe(['arc', 'arch', 'architektur', 'architecture', 'ark', 'ar', 'entwurf'])],
+];
+function guessCategory(fileName, st){
+  const n = norm(fileName.replace(/\.ifc$/i, ''));
+  for (const [cat, re] of NAME_RULES) if (re.test(n)) return { cat, why: 'am Dateinamen erkannt' };
+  const archy = st.spaces * 2 + st.windows + st.doors;
+  if (st.hls > Math.max(st.elt, 4) && st.hls > archy) return { cat: 'hls', why: 'am Inhalt erkannt (Rohre, Kanäle, Heizung)' };
+  if (st.elt > Math.max(st.hls, 4) && st.elt > archy) return { cat: 'elt', why: 'am Inhalt erkannt (Steckdosen, Leuchten, Kabel)' };
+  if (st.tra > 0 && archy === 0) return { cat: 'tra', why: 'am Inhalt erkannt (Stützen, Träger, Fundamente)' };
+  if (archy > 0) return { cat: 'arc', why: 'am Inhalt erkannt (Räume, Fenster, Türen)' };
+  return { cat: 'oth', why: 'nicht eindeutig – bitte wählen' };
+}
+const HLS_RE = /^IFC(PIPE|DUCT|AIRTERMINAL|AIRTOAIR|SPACEHEATER|SANITARYTERMINAL|WASTETERMINAL|UNITARYEQUIPMENT|BOILER|PUMP|VALVE|TANK|FAN|DAMPER|HEATEXCHANGER|CHILLER|COIL|FLOW|DISTRIBUTIONCHAMBER|FIRESUPPRESSION)/;
+const ELT_RE = /^IFC(CABLE|LIGHTFIXTURE|LAMP|OUTLET|SWITCHINGDEVICE|ELECTRIC|SOLARDEVICE|JUNCTIONBOX|PROTECTIVEDEVICE|TRANSFORMER|COMMUNICATIONSAPPLIANCE|AUDIOVISUAL|ALARM)/;
+const TRA_RE = /^IFC(BEAM|COLUMN|FOOTING|PILE|REINFORCING|MEMBER|TENDON)/;
+function sysFromGroup(name, pt){
+  const s = norm((pt || '') + ' ' + (name || ''));
+  if (/heat|heiz|warm|hzg/.test(s)) return 'hzg';
+  if (/vent|luft|lueft|air|klima|lft/.test(s)) return 'lue';
+  if (/water|wasser|drain|sewage|waste|sanit|abwasser|trink|plumb|gas/.test(s)) return 'san';
+  if (/elec|elektr|light|beleucht|power|strom|pv|solar/.test(s)) return 'elt';
+  return null;
+}
+function sysFromType(tn, pt){
+  if (/^IFC(DUCT|AIRTERMINAL|AIRTOAIR|FAN|DAMPER)/.test(tn)) return 'lue';
+  if (/^IFCUNITARYEQUIPMENT/.test(tn) && /AIRHANDLER|AIRCONDITIONING/.test(pt || '')) return 'lue';
+  if (/^IFC(SPACEHEATER|BOILER|HEATEXCHANGER)/.test(tn)) return 'hzg';
+  if (/^IFC(SANITARYTERMINAL|WASTETERMINAL)/.test(tn)) return 'san';
+  return null;
+}
+
+/* ------------------------------------------------------------------ *
+ *  IFC lesen (mehrere Modelle, gemeinsamer Ursprung)                  *
+ * ------------------------------------------------------------------ */
+let ifcApi = null;
+async function getApi(){
+  if (ifcApi) return ifcApi;
+  const api = new WebIFC.IfcAPI();
+  await api.Init((path) => new URL('web-ifc.wasm', document.baseURI).href, true);
+  ifcApi = api;
+  return api;
+}
+const val = v => (v && typeof v === 'object' && 'value' in v) ? v.value : v;
+let ORIGIN = null;          // Weltkoordinate, die bei allen Modellen auf 0 gelegt wird
+let layerSeq = 0;
+
+async function parseIFC(bytes, fileName){
+  const api = await getApi();
+  const m = api.OpenModel(bytes, { COORDINATE_TO_ORIGIN: false });
+  const ids = (type) => { const v = api.GetLineIDsWithType(m, type, true); const a = []; for (let i = 0; i < v.size(); i++) a.push(v.get(i)); return a; };
+  const line = (id) => api.GetLine(m, id);
+  const typeName = (id) => { try { return String(api.GetNameFromTypeCode(api.GetLineType(m, id))).toUpperCase(); } catch(e){ return ''; } };
+
+  let name = fileName.replace(/\.ifc$/i, ''), sub = '', desc = '', address = '';
+  const attr = {};
+  const addrStr = (aid) => { try { const l = line(aid); const lines = (l.AddressLines || []).map(val).filter(Boolean);
+      return [...lines, [val(l.PostalCode), val(l.Town)].filter(Boolean).join(' '), val(l.Country)].filter(Boolean).join(', '); } catch(e){ return ''; } };
+  try { const p = line(ids(WebIFC.IFCPROJECT)[0]); attr['IfcProject.Name'] = val(p.Name) || ''; attr['IfcProject.LongName'] = val(p.LongName) || ''; attr['IfcProject.Description'] = val(p.Description) || '';
+        if (val(p.Name)) name = val(p.Name); sub = val(p.LongName) || ''; desc = val(p.Description) || ''; } catch(e){}
+  try { const b = line(ids(WebIFC.IFCBUILDING)[0]); attr['IfcBuilding.Name'] = val(b.Name) || ''; attr['IfcBuilding.LongName'] = val(b.LongName) || ''; attr['IfcBuilding.Description'] = val(b.Description) || '';
+        if (val(b.BuildingAddress)) attr['Adresse Gebäude'] = addrStr(val(b.BuildingAddress)); } catch(e){}
+  try { const s0 = line(ids(WebIFC.IFCSITE)[0]); attr['IfcSite.Name'] = val(s0.Name) || ''; attr['IfcSite.LongName'] = val(s0.LongName) || '';
+        if (val(s0.SiteAddress)) attr['Adresse Grundstück'] = addrStr(val(s0.SiteAddress)); } catch(e){}
+  try { const a = ids(WebIFC.IFCPOSTALADDRESS)[0]; if (a) attr['Adresse (erste in Datei)'] = addrStr(a); } catch(e){}
+  address = attr['Adresse Grundstück'] || attr['Adresse Gebäude'] || attr['Adresse (erste in Datei)'] || '';
+  // Nordrichtung (IFC: +Y = Projektnord; in der Ansicht: −Z)
+  let north = null;
+  try {
+    for (const cid of ids(WebIFC.IFCGEOMETRICREPRESENTATIONCONTEXT)){
+      const c = line(cid); const tn = val(c.TrueNorth);
+      if (tn){ const d = line(tn).DirectionRatios.map(val); north = [d[0], -d[1]]; break; }
+    }
+  } catch(e){}
+
+  const storeys = ids(WebIFC.IFCBUILDINGSTOREY).map(id => { const l = line(id); return { id, name: val(l.Name) || val(l.LongName) || 'Geschoss', elev: +val(l.Elevation) || 0 }; })
+                  .sort((a, b) => a.elev - b.elev);
+  const storeyIndex = new Map(storeys.map((s, i) => [s.id, i]));
+  const contained = new Map(), parent = new Map();
+  for (const rid of ids(WebIFC.IFCRELCONTAINEDINSPATIALSTRUCTURE)){
+    const r = line(rid); const st = val(r.RelatingStructure);
+    for (const e of (r.RelatedElements || [])) contained.set(val(e), st);
+  }
+  for (const rid of ids(WebIFC.IFCRELAGGREGATES)){
+    const r = line(rid); const po = val(r.RelatingObject);
+    for (const e of (r.RelatedObjects || [])) parent.set(val(e), po);
+  }
+  const storeyOf = (id) => {
+    let cur = id;
+    for (let g = 0; g < 20 && cur != null; g++){
+      if (storeyIndex.has(cur)) return storeyIndex.get(cur);
+      if (contained.has(cur)){ const c = contained.get(cur); if (storeyIndex.has(c)) return storeyIndex.get(c); cur = c; continue; }
+      cur = parent.get(cur);
+    }
+    return -1;
+  };
+  const psetsOf = new Map();
+  for (const rid of ids(WebIFC.IFCRELDEFINESBYPROPERTIES)){
+    const r = line(rid); const pd = val(r.RelatingPropertyDefinition);
+    for (const o of (r.RelatedObjects || [])){ const k = val(o); if (!psetsOf.has(k)) psetsOf.set(k, []); psetsOf.get(k).push(pd); }
+  }
+  const matOf = new Map();
+  for (const rid of ids(WebIFC.IFCRELASSOCIATESMATERIAL)){
+    const r = line(rid); const mm = val(r.RelatingMaterial);
+    for (const o of (r.RelatedObjects || [])) matOf.set(val(o), mm);
+  }
+  const groupOf = new Map();
+  for (const rid of ids(WebIFC.IFCRELASSIGNSTOGROUP)){
+    try {
+      const r = line(rid); const g = line(val(r.RelatingGroup));
+      const key = sysFromGroup(val(g.Name), val(g.PredefinedType));
+      for (const o of (r.RelatedObjects || [])){ const k = val(o); if (!groupOf.has(k)) groupOf.set(k, { key, name: val(g.Name) }); }
+    } catch(e){}
+  }
+  const propsOf = (id) => {
+    const out = [];
+    for (const pid of (psetsOf.get(id) || [])){
+      let ps; try { ps = line(pid); } catch(e){ continue; }
+      for (const h of (ps.HasProperties || [])){
+        try { const pr = line(val(h)); const v = val(pr.NominalValue); if (v != null) out.push({ pset: val(ps.Name), name: val(pr.Name), value: v }); } catch(e){}
+      }
+      for (const q of (ps.Quantities || [])){
+        try { const pr = line(val(q)); const v = val(pr.AreaValue ?? pr.LengthValue ?? pr.VolumeValue ?? pr.CountValue); if (v != null) out.push({ pset: val(ps.Name), name: val(pr.Name), value: v }); } catch(e){}
+      }
+    }
+    return out;
+  };
+  const materialName = (id) => {
+    const mid = matOf.get(id); if (!mid) return '';
+    try {
+      const mm = line(mid);
+      const t = typeName(mid);
+      if (t === 'IFCMATERIAL') return val(mm.Name);
+      if (t === 'IFCMATERIALLAYERSETUSAGE') return materialName2(val(mm.ForLayerSet));
+      if (t === 'IFCMATERIALLAYERSET') return materialName2(mid);
+      if (t === 'IFCMATERIALLIST') return (mm.Materials || []).map(x => val(line(val(x)).Name)).join(', ');
+      if (t === 'IFCMATERIALCONSTITUENTSET') return (mm.MaterialConstituents || []).map(x => val(line(val(line(val(x)).Material)).Name)).join(', ');
+      return val(mm.Name) || '';
+    } catch(e){ return ''; }
+  };
+  const materialName2 = (lsid) => {
+    try { const ls = line(lsid); return (ls.MaterialLayers || []).map(x => { const l = line(val(x)); const mt = val(l.Material); return (mt ? val(line(mt).Name) : '') + (val(l.LayerThickness) ? ` ${fmt(val(l.LayerThickness) * (val(l.LayerThickness) > 5 ? 0.1 : 100), 1)} cm` : ''); }).join(' · '); } catch(e){ return ''; }
+  };
+
+  const stats = { spaces: 0, windows: 0, doors: 0, hls: 0, elt: 0, tra: 0 };
+  const elements = [];
+  const transformInto = (pg, target, bb) => {
+    const g = api.GetGeometry(m, pg.geometryExpressID);
+    const v = api.GetVertexArray(g.GetVertexData(), g.GetVertexDataSize());
+    const ix = api.GetIndexArray(g.GetIndexData(), g.GetIndexDataSize());
+    const T = pg.flatTransformation; const base = target.count;
+    if (!ORIGIN) ORIGIN = [T[12], T[13], T[14]];
+    const ox = ORIGIN[0], oy = ORIGIN[1], oz = ORIGIN[2];
+    for (let k = 0; k < v.length; k += 6){
+      const x = v[k], y = v[k+1], z = v[k+2], nx = v[k+3], ny = v[k+4], nz = v[k+5];
+      const X = T[0]*x + T[4]*y + T[8]*z + T[12] - ox, Y = T[1]*x + T[5]*y + T[9]*z + T[13] - oy, Z = T[2]*x + T[6]*y + T[10]*z + T[14] - oz;
+      const NX = T[0]*nx + T[4]*ny + T[8]*nz, NY = T[1]*nx + T[5]*ny + T[9]*nz, NZ = T[2]*nx + T[6]*ny + T[10]*nz;
+      const L = Math.hypot(NX, NY, NZ) || 1;
+      target.p.push(X, Y, Z); target.n.push(NX / L, NY / L, NZ / L);
+      if (X < bb[0]) bb[0] = X; if (Y < bb[1]) bb[1] = Y; if (Z < bb[2]) bb[2] = Z;
+      if (X > bb[3]) bb[3] = X; if (Y > bb[4]) bb[4] = Y; if (Z > bb[5]) bb[5] = Z;
+    }
+    for (let k = 0; k < ix.length; k++) target.i.push(base + ix[k]);
+    g.delete();
+  };
+  api.StreamAllMeshes(m, (mesh) => {
+    const id = mesh.expressID, tn = typeName(id);
+    if (tn === 'IFCWINDOW') stats.windows++; else if (tn === 'IFCDOOR') stats.doors++;
+    else if (HLS_RE.test(tn)) stats.hls++; else if (ELT_RE.test(tn)) stats.elt++; else if (TRA_RE.test(tn)) stats.tra++;
+    const el = { id, tn, st: storeyOf(id), parts: [], bb: [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity] };
+    for (let k = 0; k < mesh.geometries.size(); k++){
+      const pg = mesh.geometries.get(k), c = pg.color;
+      const cat = tn === 'IFCSITE' ? 'site' : (c.w < 0.97 ? 'glass' : 'solid');
+      const buf = new Buf(); transformInto(pg, buf, el.bb);
+      el.parts.push({ cat, color: [c.x, c.y, c.z, c.w], buf });
+    }
+    elements.push(el);
+  });
+  const spaces = [];
+  try {
+    api.StreamAllMeshesWithTypes(m, [WebIFC.IFCSPACE], (mesh) => {
+      const id = mesh.expressID; const buf = new Buf(); const bb = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
+      for (let k = 0; k < mesh.geometries.size(); k++) transformInto(mesh.geometries.get(k), buf, bb);
+      const l = line(id); const props = propsOf(id);
+      let kind = null, source = '';
+      for (const want of TYPE_PROPS){
+        const pr = props.find(p => norm(p.name) === want);
+        if (pr){ const k = classify(pr.value); if (k){ kind = k; source = `${pr.pset} → ${pr.name}`; break; } }
+      }
+      if (!kind && val(l.ObjectType)){ const k = classify(val(l.ObjectType)); if (k){ kind = k; source = 'ObjectType'; } }
+      if (!kind){ for (const nm of [val(l.LongName), val(l.Name)]){ const k = classify(nm); if (k){ kind = k; source = 'Raumname'; break; } } }
+      stats.spaces++;
+      spaces.push({ id, gid: val(l.GlobalId), longName: val(l.LongName) || '', number: val(l.Name) || '', name: val(l.LongName) || val(l.Name) || 'Raum', kind, source, props,
+                    attrs: { Name: val(l.Name), LongName: val(l.LongName), ObjectType: val(l.ObjectType), Description: val(l.Description) },
+                    st: storeyOf(id), buf, minY: bb[1], maxY: bb[4] });
+    });
+  } catch(e){ console.warn('Räume nicht lesbar', e); }
+
+  return { modelID: m, fileName, name, sub, desc, address, attr, north, storeys, elements, spaces, stats,
+           line, typeName, propsOf, materialName, groupOf };
+}
+
+/* ------------------------------------------------------------------ *
+ *  Gesamtmodell aus allen Fachmodellen aufbauen                       *
+ * ------------------------------------------------------------------ */
+let model = null;
+let layers = [];          // { id, cat, raw, fileName }
+let ELEMS = [];           // alle Bauteile aller Modelle (für Antippen & Steckbriefe)
+
+function pocheMaterial(params){
+  const mat = new THREE.MeshStandardMaterial({ ...params, side: THREE.DoubleSide });
+  mat.shadowSide = THREE.FrontSide;
+  mat.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>',
+      '#include <dithering_fragment>\n if(!gl_FrontFacing){ gl_FragColor = vec4(0.13,0.13,0.15,gl_FragColor.a); }');
+  };
+  return mat;
+}
+function quantile(arr, q){ if (!arr.length) return NaN; const a = [...arr].sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.floor(q * a.length))]; }
+
+function buildModel(){
+  disposeModel();
+  if (!layers.length) return null;
+  const primary = layers.find(l => l.cat === 'arc' && l.raw.storeys.length) || layers.find(l => l.raw.storeys.length) || layers[0];
+  const P = primary.raw;
+  const S = (P.storeys.length ? P.storeys.map(s => s.name) : ['Gebäude']).map((name, i) => ({
+    name, i, group: new THREE.Group(), sysGroups: {}, mats: [], arcMats: [], solid: [],
+    plane: new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e6), techPlane: new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e6),
+    floorYs: [], minY: Infinity, maxY: -Infinity, bbox: new THREE.Box3(), spaces: [], furn: new THREE.Group(), tiles: new THREE.Group(), elems: []
+  }));
+  // Geschosse der anderen Modelle per Name zuordnen
+  const stMap = new Map();
+  for (const l of layers){
+    stMap.set(l.id, l.raw.storeys.map(s => { const k = S.findIndex(x => norm(x.name) === norm(s.name)); return k; }));
+  }
+  for (const el of P.elements){
+    if (el.tn === 'IFCSITE' || el.st < 0) continue;
+    if (!/SLAB|ROOF|COVERING|FOOTING/.test(el.tn)) S[el.st].floorYs.push(el.bb[1]);
+  }
+  S.forEach(s => s.floorY = quantile(s.floorYs, 0.2));
+  for (let i = 0; i < S.length; i++) if (!isFinite(S[i].floorY)) S[i].floorY = i ? S[i-1].floorY + 3 : 0;
+  for (let i = 1; i < S.length; i++) if (S[i].floorY <= S[i-1].floorY) S[i].floorY = S[i-1].floorY + 0.5;
+  const assign = (y) => { let k = 0; for (let i = 0; i < S.length; i++) if (y >= S[i].floorY - 0.3) k = i; return k; };
+
+  const site = new THREE.Group();
+  const buckets = new Map();
+  ELEMS = [];
+  for (const l of layers){
+    const map = stMap.get(l.id);
+    for (const el of l.raw.elements){
+      const isSite = el.tn === 'IFCSITE';
+      if (isSite && l !== primary) continue;
+      let si = -1;
+      if (!isSite){ si = el.st >= 0 && map[el.st] >= 0 ? map[el.st] : assign(l.cat === 'arc' || l.cat === 'tra' ? (el.bb[1] + el.bb[4]) / 2 : el.bb[1] + 0.05); }
+      let sys = l.cat === 'hls' ? null : l.cat;
+      if (l.cat === 'hls'){
+        const g = l.raw.groupOf.get(el.id);
+        let pt = ''; try { pt = String(val(l.raw.line(el.id).PredefinedType) || ''); } catch(e){}
+        sys = (g && g.key && g.key !== 'elt' ? g.key : null) || sysFromType(el.tn, pt) || 'hls';
+      }
+      const ei = ELEMS.length;
+      const E = { ei, layer: l, id: el.id, tn: el.tn, sys, si, bb: el.bb, pieces: [] };
+      if (!isSite){ ELEMS.push(E); S[si].elems.push(E); }
+      for (const part of el.parts){
+        let color = part.color, cat = part.cat;
+        if (sys !== 'arc' && !isSite && cat !== 'glass' && !(el.tn === 'IFCSANITARYTERMINAL')){
+          const c = new THREE.Color(SYS[sys].color); color = [c.r, c.g, c.b, 1];
+        }
+        const key = `${si}|${l.id}|${sys}|${cat}|${color.map(v => Math.round(v * 20)).join(',')}`;
+        if (!buckets.has(key)) buckets.set(key, { si, sys, cat, color, srgb: sys === 'arc' || isSite || el.tn === 'IFCSANITARYTERMINAL' || cat === 'glass', buf: new Buf(), ranges: [] });
+        const B = buckets.get(key), off = B.buf.count, i0 = B.buf.i.length;
+        B.buf.p.push(...part.buf.p); B.buf.n.push(...part.buf.n);
+        for (const ix of part.buf.i) B.buf.i.push(ix + off);
+        if (!isSite) B.ranges.push({ start: i0, count: part.buf.i.length, E });
+        if (!isSite && sys === 'arc'){ S[si].minY = Math.min(S[si].minY, el.bb[1]); S[si].maxY = Math.max(S[si].maxY, el.bb[4]); }
+      }
+    }
+  }
+  const bboxAll = new THREE.Box3();
+  for (const b of buckets.values()){
+    const g = b.buf.geometry();
+    const col = b.srgb ? new THREE.Color().setRGB(b.color[0], b.color[1], b.color[2], THREE.SRGBColorSpace) : new THREE.Color(b.color[0], b.color[1], b.color[2]);
+    let mat;
+    const tech = b.sys !== 'arc' && b.sys !== 'tra';
+    if (b.cat === 'glass'){
+      mat = new THREE.MeshStandardMaterial({ color: col.clone().lerp(new THREE.Color('#9fb7c9'), .3), transparent: true, opacity: 0.32,
+        roughness: 0.04, metalness: 0.2, envMapIntensity: 2.2, depthWrite: false, side: THREE.DoubleSide,
+        emissive: new THREE.Color('#ffb36b'), emissiveIntensity: 0.18 });
+      mat.userData.glass = true;
+    } else if (b.si < 0){
+      mat = new THREE.MeshStandardMaterial({ color: col.clone().multiplyScalar(.55), roughness: 1 });
+    } else if (tech){
+      mat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.45, metalness: 0.1, emissive: col, emissiveIntensity: 0.18 });
+    } else {
+      mat = pocheMaterial({ color: col, roughness: 0.82, metalness: 0.0 });
+    }
+    const mesh = new THREE.Mesh(g, mat);
+    mesh.castShadow = b.cat !== 'glass'; mesh.receiveShadow = true;
+    if (b.cat === 'glass') mesh.renderOrder = 2;
+    if (b.si < 0){ site.add(mesh); continue; }
+    const st = S[b.si];
+    mat.clippingPlanes = [tech ? st.techPlane : st.plane]; mat.clipShadows = true;
+    st.mats.push(mat); if (b.sys === 'arc') st.arcMats.push(mat);
+    if (b.cat === 'solid' && b.sys === 'arc') st.solid.push(mat);
+    if (!st.sysGroups[b.sys]){ st.sysGroups[b.sys] = new THREE.Group(); st.group.add(st.sysGroups[b.sys]); }
+    st.sysGroups[b.sys].add(mesh);
+    mesh.userData = { si: b.si, sys: b.sys, ranges: b.ranges };
+    for (const r of b.ranges) r.E.pieces.push({ mesh, start: r.start, count: r.count });
+    if (b.sys === 'arc' || !layers.some(l => l.cat === 'arc')){ st.bbox.union(g.boundingBox); bboxAll.union(g.boundingBox); }
+  }
+  if (bboxAll.isEmpty()) for (const st of S) st.group.traverse(o => { if (o.isMesh){ o.geometry.computeBoundingBox(); bboxAll.union(o.geometry.boundingBox); st.bbox.union(o.geometry.boundingBox); } });
+  if (bboxAll.isEmpty()) throw new Error('Keine Geometrie in den Dateien gefunden.');
+  for (let i = 0; i < S.length; i++){
+    if (!isFinite(S[i].maxY)) S[i].maxY = S[i].floorY + 2.8;
+    S[i].topY = i < S.length - 1 ? S[i+1].floorY : Math.max(S[i].maxY, S[i].floorY + 2.5);
+    S[i].height = Math.max(1.5, Math.min(8, S[i].topY - S[i].floorY));
+    S[i].cutY = S[i].floorY + Math.min(1.45, S[i].height * 0.5);
+  }
+
+  // Räume (aus allen Architekturmodellen)
+  const center = bboxAll.getCenter(new THREE.Vector3());
+  let spaceCount = 0;
+  for (const l of layers){
+    if (l.cat !== 'arc') continue;
+    const map = stMap.get(l.id);
+    for (const sp0 of l.raw.spaces){
+      const sp = { ...sp0 };
+      const si = sp.st >= 0 && map[sp.st] >= 0 ? map[sp.st] : assign(sp.minY + 0.3);
+      const st = S[si]; if (!st) continue;
+      const info = analyseSpace(sp, center); if (!info) continue;
+      Object.assign(sp, info, { si, P: [-info.U[1], info.U[0]], layer: l });
+      st.spaces.push(sp); spaceCount++;
+    }
+  }
+  // Bauteile den Räumen zuordnen (geometrisch)
+  for (const st of S){
+    for (const sp of st.spaces){
+      sp.items = [];
+      for (const s2 of S) for (const E of s2.elems){
+        const cx = (E.bb[0] + E.bb[3]) / 2, cy = (E.bb[1] + E.bb[4]) / 2, cz = (E.bb[2] + E.bb[5]) / 2;
+        if (cy < sp.minY - 0.05 || cy > sp.maxY + 0.05) continue;
+        const dx = cx - sp.cx, dz = cz - sp.cz;
+        const u = dx * sp.U[0] + dz * sp.U[1], v = dx * sp.P[0] + dz * sp.P[1];
+        const tol = /WINDOW|DOOR/.test(E.tn) ? 0.4 : 0.05;
+        if (Math.abs(u) <= sp.L / 2 + tol && Math.abs(v) <= sp.S / 2 + tol) sp.items.push(E);
+      }
+    }
+  }
+  const furnBufs = new Map();
+  for (const st of S){
+    st.spaces.sort((a, b) => String(a.number).localeCompare(String(b.number), 'de', { numeric: true }));
+    for (const sp of st.spaces){
+      const g = sp.buf.geometry(); const pos = g.attributes.position;
+      for (let k = 0; k < pos.count; k++) pos.setY(k, sp.minY + 0.03);
+      const colHex = sp.kind ? KINDS[sp.kind].color : '#9a9a9a';
+      const tm = new THREE.MeshBasicMaterial({ color: colHex, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, side: THREE.DoubleSide });
+      const tile = new THREE.Mesh(g, tm); tile.renderOrder = 3; tile.userData.space = sp; tile.visible = false; st.tiles.add(tile);
+      if (!sp.kind) continue;
+      const hasSan = sp.items.some(E => /SANITARYTERMINAL/.test(E.tn));
+      if (hasSan && (sp.kind === 'bad' || sp.kind === 'wc')) continue;
+      for (const pc of furnish(sp.kind, sp.L, sp.S, sp.name)){
+        if (!fits(pc, sp.L, sp.S)) continue;
+        const kk = st.i + '|' + pc.c;
+        if (!furnBufs.has(kk)) furnBufs.set(kk, { st, c: pc.c, buf: new Buf() });
+        const B = furnBufs.get(kk).buf;
+        const wx = sp.cx + pc.u * sp.U[0] + (pc.v - sp.S / 2) * sp.V[0];
+        const wz = sp.cz + pc.u * sp.U[1] + (pc.v - sp.S / 2) * sp.V[1];
+        if (pc.cyl) pushCyl(B, wx, sp.minY + (pc.y || 0), wz, pc.r, pc.h);
+        else pushBox(B, wx, sp.minY + (pc.y || 0), wz, pc.w, pc.h, pc.d, sp.theta);
+      }
+    }
+  }
+  for (const { st, c, buf } of furnBufs.values()){
+    const mat = new THREE.MeshStandardMaterial({ color: c, roughness: c === PAL.steel ? .35 : .75, metalness: c === PAL.steel ? .6 : 0 });
+    mat.clippingPlanes = [st.plane]; mat.clipShadows = true; st.mats.push(mat); st.arcMats.push(mat);
+    const mesh = new THREE.Mesh(buf.geometry(), mat); mesh.castShadow = true; mesh.receiveShadow = true;
+    mesh.userData = { si: st.i, furniture: true }; st.furn.add(mesh);
+  }
+  for (const st of S){ st.group.add(st.furn, st.tiles); scene.add(st.group); }
+  scene.add(site);
+
+  const size = bboxAll.getSize(new THREE.Vector3());
+  const avgH = S.reduce((a, s) => a + s.height, 0) / S.length;
+  const arcLayers = layers.filter(l => l.cat === 'arc');
+  const uniq = (re) => { let n = 0; for (const l of arcLayers) n += new Set(l.raw.elements.filter(e => re.test(e.tn)).map(e => e.id)).size; return n; };
+  const n3 = P.north ? new THREE.Vector3(P.north[0], 0, P.north[1]).normalize() : new THREE.Vector3(0, 0, -1);
+  const present = new Set(ELEMS.map(E => E.sys));
+  model = {
+    name: P.name, sub: P.sub, desc: P.desc, address: P.address, attr: P.attr,
+    counts: { windows: uniq(/^IFCWINDOW/), doors: uniq(/^IFCDOOR/) }, S, site, bbox: bboxAll, center, size,
+    gap: Math.max(1.2, avgH * 0.85), spaceCount, north: n3, present,
+    focus: defaultFocus(S), height: bboxAll.max.y - Math.min(...S.map(s => s.floorY)),
+  };
+  setupEnvironment();
+  return model;
+}
+
+function defaultFocus(S){
+  for (let i = S.length - 1; i >= 0; i--) if (S[i].spaces.length >= 2) return i;
+  for (let i = S.length - 1; i >= 0; i--) if (!S[i].bbox.isEmpty()) return i;
+  return 0;
+}
+function disposeModel(){
+  if (!model) return;
+  for (const st of model.S){ scene.remove(st.group); st.group.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
+  scene.remove(model.site); model.site.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+  model = null;
+}
+
+/* ------------------------------------------------------------------ *
+ *  Bauteil-Informationen: Maße & Eigenschaften in Laiensprache        *
+ * ------------------------------------------------------------------ */
+const TYPE_DE = [
+  [/^IFCWALL/, 'Wand'], [/^IFCSLAB/, 'Decke'], [/^IFCROOF/, 'Dach'], [/^IFCWINDOW/, 'Fenster'], [/^IFCDOOR/, 'Tür'],
+  [/^IFCCOLUMN/, 'Stütze'], [/^IFCBEAM/, 'Träger'], [/^IFCFOOTING/, 'Fundament'], [/^IFCSTAIR/, 'Treppe'], [/^IFCRAILING/, 'Geländer'],
+  [/^IFCCOVERING/, 'Belag'], [/^IFCCURTAINWALL/, 'Glasfassade'], [/^IFCPLATE/, 'Platte'], [/^IFCMEMBER/, 'Stab'],
+  [/^IFCPIPESEGMENT/, 'Rohrleitung'], [/^IFCPIPEFITTING/, 'Rohrformteil'], [/^IFCDUCTSEGMENT/, 'Lüftungskanal'], [/^IFCDUCTFITTING/, 'Kanalformteil'],
+  [/^IFCAIRTERMINAL/, 'Lüftungsauslass'], [/^IFCSPACEHEATER/, 'Heizkörper'], [/^IFCUNITARYEQUIPMENT/, 'Technikgerät'], [/^IFCBOILER/, 'Heizkessel'],
+  [/^IFCSANITARYTERMINAL/, 'Sanitärobjekt'], [/^IFCDISTRIBUTIONCHAMBER/, 'Verteiler'], [/^IFCOUTLET/, 'Steckdose'], [/^IFCSWITCHINGDEVICE/, 'Schalter'],
+  [/^IFCLIGHTFIXTURE/, 'Leuchte'], [/^IFCSENSOR/, 'Sensor'], [/^IFCELECTRICDISTRIBUTIONBOARD/, 'Verteilerschrank'], [/^IFCCABLECARRIER/, 'Kabeltrasse'],
+  [/^IFCCABLE/, 'Kabel'], [/^IFCSOLARDEVICE/, 'PV-Modul'], [/^IFCFURNI/, 'Möbel'], [/^IFCBUILDINGELEMENTPROXY/, 'Bauteil'],
+];
+const PT_DE = { TOILETPAN: 'WC', WASHHANDBASIN: 'Waschtisch', SHOWER: 'Dusche', BATH: 'Badewanne', SINK: 'Spüle', SMOKESENSOR: 'Rauchwarnmelder',
+  ROOF: 'Dach', BASESLAB: 'Bodenplatte', LINTEL: 'Sturz', STRIP_FOOTING: 'Streifenfundament', RADIATOR: 'Heizkörper', POWEROUTLET: 'Steckdose' };
+function typeDE(E, info){
+  const pt = info && info.pt;
+  if (pt && PT_DE[pt]) return PT_DE[pt];
+  for (const [re, t] of TYPE_DE) if (re.test(E.tn)) return t;
+  return E.tn.replace(/^IFC/, '').toLowerCase().replace(/^\w/, c => c.toUpperCase());
+}
+const PROP_DE = {
+  thermaltransmittance: ['U-Wert', v => `${fmt(+v, 2)} W/m²K · ${+v <= 0.25 ? 'sehr gut gedämmt' : +v <= 1.0 ? 'gut gedämmt' : +v <= 1.5 ? 'mittel' : 'schwach gedämmt'}`],
+  isexternal: ['Lage', v => (v === true || v === 'T' || v === 'true') ? 'Außenbauteil' : 'Innenbauteil'],
+  loadbearing: ['Tragend', v => (v === true || v === 'T' || v === 'true') ? 'ja – nicht ohne Statiker verändern' : 'nein'],
+  acousticrating: ['Schallschutz', v => v], firerating: ['Brandschutz', v => v], securityrating: ['Einbruchschutz', v => v],
+  manufacturer: ['Hersteller', v => v], modellabel: ['Modell', v => v], reference: ['Typ', v => v],
+};
+const ELEM_INFO = new Map();
+function elemInfo(E){
+  if (ELEM_INFO.has(E)) return ELEM_INFO.get(E);
+  const R = E.layer.raw; let l = {};
+  try { l = R.line(E.id); } catch(e){}
+  const info = { gid: val(l.GlobalId), attrs: { Name: val(l.Name), ObjectType: val(l.ObjectType), Description: val(l.Description), Tag: val(l.Tag), PredefinedType: val(l.PredefinedType), OverallWidth: val(l.OverallWidth), OverallHeight: val(l.OverallHeight) },
+    name: val(l.Name) || '', objType: val(l.ObjectType) || '', desc: val(l.Description) || '', pt: String(val(l.PredefinedType) || ''),
+    w: +val(l.OverallWidth) || 0, h: +val(l.OverallHeight) || 0, props: [], material: '' };
+  try { info.props = R.propsOf(E.id); } catch(e){}
+  try { info.material = R.materialName(E.id); } catch(e){}
+  const g = R.groupOf.get(E.id); if (g) info.system = g.name;
+  ELEM_INFO.set(E, info);
+  return info;
+}
+// Orientiertes Rechteck eines Bauteils (Länge, Breite, Höhe, Achsen)
+function elemOBB(E){
+  if (E._obb) return E._obb;
+  const bins = new Float64Array(90), pts = [];
+  let minY = Infinity, maxY = -Infinity, up = 0;
+  for (const pc of E.pieces){
+    const P = pc.mesh.geometry.attributes.position.array, I = pc.mesh.geometry.index.array, N = pc.mesh.geometry.attributes.normal.array;
+    for (let t = pc.start; t < pc.start + pc.count; t += 3){
+      const a = I[t], b = I[t+1], c = I[t+2];
+      for (const q of [a, b, c]){ pts.push([P[q*3], P[q*3+2]]); minY = Math.min(minY, P[q*3+1]); maxY = Math.max(maxY, P[q*3+1]); }
+      const ny = (N[a*3+1] + N[b*3+1] + N[c*3+1]) / 3;
+      if (ny > 0.9) up += Math.abs((P[b*3] - P[a*3]) * (P[c*3+2] - P[a*3+2]) - (P[c*3] - P[a*3]) * (P[b*3+2] - P[a*3+2])) / 2;
+      for (const [p, q] of [[a, b], [b, c], [c, a]]){
+        const dx = P[q*3] - P[p*3], dz = P[q*3+2] - P[p*3+2], len = Math.hypot(dx, dz); if (len < 1e-3) continue;
+        let deg = Math.atan2(dz, dx) * 180 / Math.PI; deg = ((deg % 90) + 90) % 90; bins[Math.round(deg) % 90] += len;
+      }
+    }
+  }
+  let best = 0; for (let k = 1; k < 90; k++) if (bins[k] > bins[best]) best = k;
+  const a = best * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+  let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+  for (const [x, z] of pts){ const u = x * ca + z * sa, v = -x * sa + z * ca; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
+  let U = [ca, sa], L = u1 - u0, T = v1 - v0;
+  const uc = (u0 + u1) / 2, vc = (v0 + v1) / 2;
+  if (T > L){ [L, T] = [T, L]; U = [-sa, ca]; }
+  E._obb = { L, T, H: maxY - minY, minY, maxY, cx: uc * ca - vc * sa, cz: uc * sa + vc * ca, U, topArea: up };
+  return E._obb;
+}
+const m2 = v => fmt(v, 2) + ' m';
+const cm = v => v < 1 ? fmt(v * 100, 1).replace(/,0$/, '') + ' cm' : m2(v);
+function elemDims(E){
+  const o = elemOBB(E), info = elemInfo(E), st = model.S[E.si];
+  const t = E.tn;
+  if (/^IFCWALL/.test(t)) return [['Länge', m2(o.L)], ['Höhe', m2(o.H)], ['Dicke', cm(o.T)]];
+  if (/^IFCWINDOW/.test(t)) return [['Breite', m2(info.w || o.L)], ['Höhe', m2(info.h || o.H)], ['Brüstung', cm(Math.max(0, o.minY - st.floorY))]];
+  if (/^IFCDOOR/.test(t)) return [['Breite', m2(info.w || o.L)], ['Höhe', m2(info.h || o.H)]];
+  if (/^IFC(SLAB|ROOF)/.test(t)) return [['Dicke', cm(o.H)], ['Fläche', fmt(o.topArea, 1) + ' m²'], ['Abmessung', `${fmt(o.L, 2)} × ${fmt(o.T, 2)} m`]];
+  if (/^IFCCOLUMN/.test(t)) return [['Querschnitt', `${cm(o.L)} × ${cm(o.T)}`], ['Höhe', m2(o.H)]];
+  if (/^IFC(BEAM|PIPESEGMENT|DUCTSEGMENT|CABLE|MEMBER)/.test(t) && !/FLEXIBLE/.test(info.pt)) return [['Länge', m2(Math.max(o.L, o.H))], ['Querschnitt', `${cm(o.T)} × ${cm(Math.min(o.H, o.L))}`]];
+  return [['Breite', cm(o.L)], ['Tiefe', cm(o.T)], ['Höhe', cm(o.H)]];
+}
+function elemFacts(E){
+  const info = elemInfo(E), rows = [];
+  if (info.material) rows.push(['Material', info.material]);
+  if (E.sys !== 'arc') rows.push(['Gewerk', (SYS[E.sys] || SYS.oth).label + (info.system ? ` · System „${info.system}“` : '')]);
+  const seen = new Set();
+  for (const p of info.props){
+    const k = norm(p.name);
+    if (PROP_DE[k] && !seen.has(k)){ seen.add(k); rows.push([PROP_DE[k][0], PROP_DE[k][1](p.value)]); }
+  }
+  for (const p of info.props){
+    if (/^pset_|^qto_|raumdaten/i.test(p.pset || '')) continue;
+    if (PROP_DE[norm(p.name)]) continue;
+    rows.push([p.name, typeof p.value === 'boolean' ? (p.value ? 'ja' : 'nein') : String(p.value)]);
+  }
+  const room = model.S.flatMap(s => s.spaces).find(sp => sp.items.includes(E) && !/WINDOW|DOOR|WALL|SLAB/.test(E.tn));
+  if (room) rows.push(['Raum', `${room.number} ${room.name}`]);
+  rows.push(['Geschoss', model.S[E.si].name]);
+  return rows;
+}
+function rawProps(E){ return elemInfo(E).props.map(p => [`${p.pset} · ${p.name}`, String(p.value)]); }
+function elemTitle(E){ const info = elemInfo(E); const t = typeDE(E, info); return { type: t, title: info.name && info.name.length < 48 ? info.name : t }; }
+
+/* ------------------------------------------------------------------ *
+ *  Projektdaten (projekt.json) & Feld-System                          *
+ *  Wert = manuell (Bearbeiter) › gewählter IFC-Parameter › Automatik   *
+ * ------------------------------------------------------------------ */
+let PROJ = { version: 1, models: [], mapping: {}, overrides: {}, editor: { enabled: true } };
+const OV = (gid) => (PROJ.overrides[gid] ||= {});
+const ovGet = (gid) => PROJ.overrides[gid] || {};
+
+function fmtVal(v){
+  if (v === true || v === 'T' || v === '.T.') return 'ja';
+  if (v === false || v === 'F' || v === '.F.') return 'nein';
+  if (typeof v === 'number') return fmt(v, Math.abs(v) < 10 ? 2 : 1);
+  return String(v ?? '');
+}
+// Mögliche Quellen eines Objekts (für „Parameter ändern“)
+function sourcesOf(ent){
+  const out = [];
+  if (ent.kind === 'project'){
+    for (const [k, v] of Object.entries(model.attr || {})) if (v) out.push({ src: 'pa:' + k, label: k, value: String(v) });
+    return out;
+  }
+  const props = ent.kind === 'room' ? ent.sp.props : elemInfo(ent.E).props;
+  for (const p of props) out.push({ src: `p:${p.pset}|${p.name}`, label: `${p.pset} · ${p.name}`, value: fmtVal(p.value) });
+  const attrs = ent.kind === 'room' ? ent.sp.attrs : elemInfo(ent.E).attrs;
+  for (const [k, v] of Object.entries(attrs || {})) if (v != null && v !== '') out.push({ src: 'a:' + k, label: `Attribut · ${k}`, value: fmtVal(v) });
+  if (ent.kind === 'elem' && elemInfo(ent.E).material) out.push({ src: 'mat', label: 'Materialzuordnung', value: elemInfo(ent.E).material });
+  return out;
+}
+function readSource(ent, src){
+  const s = sourcesOf(ent).find(x => x.src === src);
+  return s ? s.value : '';
+}
+const entGid = (ent) => ent.kind === 'project' ? 'project' : ent.kind === 'room' ? (ent.sp.gid || 'room:' + ent.sp.id) : (elemInfo(ent.E).gid || 'elem:' + ent.E.ei);
+const entGroup = (ent) => ent.kind === 'project' ? 'projekt' : ent.kind === 'room' ? 'raum' : typeDE(ent.E, elemInfo(ent.E));
+const entTitle = (ent) => ent.kind === 'project' ? 'Projekt' : ent.kind === 'room' ? `Raum ${ent.sp.number} ${ent.sp.name}` : elemTitle(ent.E).title;
+
+// Ein Feld auflösen
+function field(ent, key, label, auto, opts = {}){
+  const gid = entGid(ent), group = entGroup(ent), mapKey = `${group}.${key}`;
+  const m = PROJ.mapping[mapKey] || {};
+  let a = auto || { value: '', src: '' };
+  if (m.src){ a = { value: readSource(ent, m.src), src: m.src.replace(/^p:/, '').replace('|', ' · ').replace(/^a:/, 'Attribut · ').replace(/^pa:/, '').replace(/^mat$/, 'Materialzuordnung'), mapped: true }; }
+  const o = ovGet(gid);
+  const manual = o[key] != null;
+  return { ent, key, label, gid, group, mapKey, auto: a, defAuto: auto || { value: '', src: '' }, value: manual ? o[key] : a.value, manual,
+           hidden: !!o['hide:' + key] || !!m.hidden, hideAll: !!m.hidden, big: !!opts.big };
+}
+const visible = (f) => f.value !== '' && f.value != null && f.value !== '–' && !f.hidden;
+
+/* ---------- Projekt ---------- */
+function projectEnt(){ return { kind: 'project' }; }
+function projectFields(){
+  const M = model, P = projectEnt(), A = M.attr || {};
+  const looksLikeNumber = (s) => !s || /^[\s\d\-_./]+$/.test(s) || s.length < 3;
+  const nm = !looksLikeNumber(A['IfcProject.Name']) ? ['IfcProject.Name', A['IfcProject.Name']] : (A['IfcProject.LongName'] ? ['IfcProject.LongName', A['IfcProject.LongName']] : (A['IfcBuilding.Name'] ? ['IfcBuilding.Name', A['IfcBuilding.Name']] : ['IfcProject.Name', A['IfcProject.Name'] || 'Projekt']));
+  const sub = A['IfcProject.Description'] ? ['IfcProject.Description', A['IfcProject.Description']] : (A['IfcProject.LongName'] && nm[0] !== 'IfcProject.LongName' ? ['IfcProject.LongName', A['IfcProject.LongName']] : ['', '']);
+  const adr = A['Adresse Grundstück'] ? ['Adresse Grundstück', A['Adresse Grundstück']] : A['Adresse Gebäude'] ? ['Adresse Gebäude', A['Adresse Gebäude']] : ['Adresse (erste in Datei)', A['Adresse (erste in Datei)'] || ''];
+  return {
+    name: field(P, 'name', 'Projektname', { value: nm[1], src: nm[0] }),
+    sub: field(P, 'sub', 'Beschreibung', { value: sub[1], src: sub[0] }),
+    address: field(P, 'address', 'Adresse', { value: adr[1], src: adr[0] }),
+  };
+}
+function projectFacts(){
+  const M = model, P = projectEnt();
+  let inside = 0, out = 0; M.S.forEach(st => { const s = storeyStats(st); inside += s.area; out += s.out; });
+  const calc = 'aus dem Modell berechnet';
+  const f = [
+    field(P, 'f_geschosse', 'Geschosse', { value: String(M.S.length), src: calc }),
+    field(P, 'f_hoehe', 'Gebäudehöhe', { value: fmt(M.height, 1) + ' m', src: calc }),
+    field(P, 'f_raeume', 'Räume', { value: M.spaceCount ? String(M.spaceCount) : '', src: calc }),
+    field(P, 'f_flaeche', 'Raumfläche innen', { value: M.spaceCount ? fmt(inside) + ' m²' : '', src: calc }),
+    field(P, 'f_masse', 'Abmessungen in m', { value: `${fmt(M.size.x, 1)} × ${fmt(M.size.z, 1)}`, src: calc }),
+    field(P, 'f_aussen', 'Terrassen & Balkone', { value: out ? fmt(out) + ' m²' : '', src: calc }),
+    field(P, 'f_fenster', 'Fenster', { value: M.counts.windows ? String(M.counts.windows) : '', src: 'Anzahl IfcWindow' }),
+    field(P, 'f_tueren', 'Türen', { value: M.counts.doors ? String(M.counts.doors) : '', src: 'Anzahl IfcDoor' }),
+  ];
+  return f.concat(customFields(P));
+}
+function customFields(ent){
+  const gid = entGid(ent);
+  return (ovGet(gid).custom || []).map((c, i) => ({ ent, key: 'custom:' + i, label: c.label, gid, group: entGroup(ent), mapKey: null,
+    auto: { value: '', src: 'eigene Angabe' }, value: c.value, manual: true, hidden: false, custom: i }));
+}
+
+/* ---------- Raum ---------- */
+function roomEnt(sp){ return { kind: 'room', sp }; }
+function roomName(sp){ return field(roomEnt(sp), 'name', 'Raumname', { value: sp.name, src: sp.longName ? 'Attribut · LongName' : 'Attribut · Name' }).value; }
+function roomFields(sp){
+  const R = roomEnt(sp);
+  const pv = (re) => { const p = sp.props.find(p => re.test(norm(p.name))); return p ? { value: fmtVal(p.value), src: `${p.pset} · ${p.name}` } : { value: '', src: 'nicht im Modell' }; };
+  const geo = 'aus der Geometrie gemessen';
+  const wins = sp.items.filter(E => /^IFCWINDOW/.test(E.tn));
+  const dirs = [...new Set(wins.map(E => { const o = elemOBB(E); return compassOf(o.cx, o.cz, sp.cx, sp.cz); }))];
+  const k = sp.kind ? KINDS[sp.kind] : null;
+  return {
+    facts: [
+      field(R, 'flaeche', 'Fläche', { value: fmt(sp.area, 1) + ' m²', src: geo }),
+      field(R, 'masse', 'Maße in m', { value: `${fmt(sp.L, 2)} × ${fmt(sp.S, 2)}`, src: geo }),
+      field(R, 'hoehe', 'Raumhöhe', { value: fmt(sp.maxY - sp.minY, 2) + ' m', src: geo }),
+      field(R, 'fenster', wins.length ? 'Fenster' : 'Fenster', { value: wins.length ? `${wins.length} · ${dirs.join(' & ')}` : '', src: 'Fenster im Raum, Richtung über Nordpfeil' }),
+    ],
+    rows: [
+      field(R, 'typ', 'Raumtyp', { value: k ? k.label : '', src: sp.source || 'nicht erkannt' }),
+      field(R, 'boden', 'Boden', pv(/floorcovering|bodenbelag|floorfinish|floor finish|^boden$/)),
+      field(R, 'waende', 'Wände', pv(/wallcovering|wandbelag|wandoberflaeche|wallfinish|wall finish|^wand$/)),
+      field(R, 'decke', 'Decke', pv(/ceilingcovering|deckenbelag|ceilingfinish|ceiling finish|^decke$/)),
+      ...customFields(R),
+    ],
+  };
+}
+
+/* ---------- Bauteil ---------- */
+function elemEnt(E){ return { kind: 'elem', E }; }
+function elemFieldsAll(E){
+  const X = elemEnt(E), info = elemInfo(E);
+  const geo = 'aus der Geometrie gemessen';
+  const dims = elemDims(E).map(([k, v]) => field(X, 'dim_' + norm(k), k, { value: v, src: /Breite|Höhe/.test(k) && /^IFC(WINDOW|DOOR)/.test(E.tn) && info.w ? 'Attribut · OverallWidth/Height' : geo }));
+  const rows = [];
+  rows.push(field(X, 'material', 'Material', { value: info.material, src: info.material ? 'Materialzuordnung' : 'nicht im Modell' }));
+  if (E.sys !== 'arc') rows.push(field(X, 'gewerk', 'Gewerk', { value: (SYS[E.sys] || SYS.oth).label + (info.system ? ` · System „${info.system}“` : ''), src: 'Kategorie + IfcSystem' }));
+  const seen = new Set();
+  for (const p of info.props){
+    const k = norm(p.name);
+    if (PROP_DE[k] && !seen.has(k)){ seen.add(k); rows.push(field(X, k, PROP_DE[k][0], { value: PROP_DE[k][1](p.value), src: `${p.pset} · ${p.name}` })); }
+  }
+  for (const p of info.props){
+    if (/^pset_|^qto_|raumdaten/i.test(p.pset || '') || PROP_DE[norm(p.name)]) continue;
+    rows.push(field(X, 'p_' + norm(p.name), p.name, { value: fmtVal(p.value), src: `${p.pset} · ${p.name}` }));
+  }
+  const room = model.S.flatMap(s => s.spaces).find(sp => sp.items.includes(E) && !/WINDOW|DOOR|WALL|SLAB/.test(E.tn));
+  if (room) rows.push(field(X, 'raum', 'Raum', { value: `${room.number} ${roomName(room)}`, src: 'Lage im Modell' }));
+  rows.push(field(X, 'geschoss', 'Geschoss', { value: model.S[E.si].name, src: 'Geschosszuordnung' }));
+  rows.push(...customFields(X));
+  const title = field(X, 'titel', 'Bezeichnung', { value: elemTitle(E).title, src: info.name ? 'Attribut · Name' : 'Bauteiltyp' });
+  return { title, dims, rows };
+}
+
+/* ---------- Ausgabe mit Stift (Bearbeiter) ---------- */
+let EDIT = false;          // Bearbeiter-Oberfläche aktiv (nicht in Bauherr-Vorschau)
+const FIELD_REG = new Map(); let fieldSeq = 0;
+function regField(f){ const id = 'f' + (++fieldSeq); FIELD_REG.set(id, f); return id; }
+const pen = (f) => EDIT ? `<button class="pen${f.manual ? ' man' : ''}${f.hidden ? ' hid' : ''}" data-f="${regField(f)}" title="Bearbeiten" aria-label="${esc(f.label)} bearbeiten">✎</button>` : '';
+function factsOf(fields){
+  return fields.filter(f => EDIT || visible(f)).map(f => `<div class="fact${f.hidden ? ' is-hidden' : ''}">${pen(f)}<b>${esc(f.value || '–')}</b><span>${esc(f.label)}</span></div>`).join('');
+}
+function kvOf(fields){
+  const list = fields.filter(f => EDIT || visible(f));
+  return list.length ? `<dl class="kv">${list.map(f => `<dt class="${f.hidden ? 'is-hidden' : ''}">${esc(f.label)}</dt><dd class="${f.hidden ? 'is-hidden' : ''}">${esc(f.value || '–')}${pen(f)}</dd>`).join('')}</dl>` : '';
+}
+const addBtn = (ent, label = '+ Eigene Angabe') => EDIT ? `<button class="btn addf" data-add="${regField({ ent, gid: entGid(ent) })}">${label}</button>` : '';
+function bindPens(root, rerender){
+  root.querySelectorAll('[data-f]').forEach(b => b.onclick = (e) => { e.stopPropagation(); openFieldDlg(FIELD_REG.get(b.dataset.f), rerender); });
+  root.querySelectorAll('[data-add]').forEach(b => b.onclick = () => openFieldDlg({ ...FIELD_REG.get(b.dataset.add), newCustom: true, label: '', value: '', key: 'custom:new', auto: { value: '', src: 'eigene Angabe' } }, rerender));
+}
+
+/* ---------- Bearbeiten-Dialog ---------- */
+function openFieldDlg(f, rerender){
+  const d = $('fieldDlg');
+  const srcs = f.newCustom || f.custom != null ? [] : (f.ent.kind ? sourcesOf(f.ent) : []);
+  const cur = (PROJ.mapping[f.mapKey] || {}).src || '';
+  const scopeTxt = f.ent.kind === 'project' ? 'für das Projekt' : f.ent.kind === 'room' ? 'für alle Räume' : `für alle Bauteile vom Typ „${f.group}“`;
+  $('fdTitle').textContent = f.newCustom ? 'Eigene Angabe hinzufügen' : f.label;
+  $('fdCtx').textContent = entTitle(f.ent);
+  $('fdLabelRow').hidden = !(f.newCustom || f.custom != null);
+  $('fdLabel').value = f.label || '';
+  $('fdValue').value = f.value || '';
+  const hasAuto = !(f.newCustom || f.custom != null);
+  $('fdSuggest').hidden = !hasAuto;
+  $('fdAuto').textContent = f.auto.value || '– (kein Wert im Modell)';
+  $('fdSrc').textContent = f.auto.src ? 'Quelle: ' + f.auto.src : '';
+  $('fdParamRow').hidden = !hasAuto || !f.mapKey;
+  $('fdScope').textContent = scopeTxt;
+  $('fdParam').innerHTML = `<option value="">Automatisch (Standard)</option>` + srcs.map(s => `<option value="${esc(s.src)}"${s.src === cur ? ' selected' : ''}>${esc(s.label)}${s.value ? ' = ' + esc(String(s.value).slice(0, 40)) : ''}</option>`).join('');
+  $('fdHideRow').hidden = !hasAuto;
+  $('fdHide').checked = !!ovGet(f.gid)['hide:' + f.key];
+  $('fdHideAll').checked = !!(PROJ.mapping[f.mapKey] || {}).hidden;
+  $('fdHideAllLbl').textContent = `Überall ausblenden (${scopeTxt})`;
+  $('fdDelete').hidden = f.custom == null;
+  $('fdParam').onchange = () => {
+    const v = $('fdParam').value;
+    const val = v ? readSource(f.ent, v) : f.defAuto.value;
+    $('fdAuto').textContent = val || '– (leer)';
+    $('fdSrc').textContent = 'Quelle: ' + (v ? $('fdParam').selectedOptions[0].textContent.split(' = ')[0] : f.defAuto.src);
+    if (!f.manual) $('fdValue').value = val || '';
+  };
+  $('fdUseAuto').onclick = () => { $('fdValue').value = $('fdAuto').textContent.startsWith('–') ? '' : $('fdAuto').textContent; };
+  $('fdCancel').onclick = () => d.classList.remove('show');
+  $('fdDelete').onclick = () => { const o = OV(f.gid); o.custom.splice(f.custom, 1); finish(); };
+  $('fdSave').onclick = () => {
+    const o = OV(f.gid);
+    const v = $('fdValue').value.trim();
+    if (f.newCustom || f.custom != null){
+      const lab = $('fdLabel').value.trim();
+      if (!lab && !v){ d.classList.remove('show'); return; }
+      o.custom ||= [];
+      if (f.newCustom) o.custom.push({ label: lab || 'Angabe', value: v }); else o.custom[f.custom] = { label: lab || 'Angabe', value: v };
+      return finish();
+    }
+    const p = $('fdParam').value;
+    if (f.mapKey){
+      const m = PROJ.mapping[f.mapKey] || {};
+      if (p) m.src = p; else delete m.src;
+      if ($('fdHideAll').checked) m.hidden = true; else delete m.hidden;
+      if (Object.keys(m).length) PROJ.mapping[f.mapKey] = m; else delete PROJ.mapping[f.mapKey];
+    }
+    const autoNow = field(f.ent, f.key, f.label, f.defAuto).auto.value;
+    if (v && v !== autoNow) o[f.key] = v; else delete o[f.key];
+    if ($('fdHide').checked) o['hide:' + f.key] = true; else delete o['hide:' + f.key];
+    finish();
+  };
+  function finish(){
+    for (const k of Object.keys(PROJ.overrides)) if (!Object.keys(PROJ.overrides[k]).length || (Object.keys(PROJ.overrides[k]).length === 1 && PROJ.overrides[k].custom && !PROJ.overrides[k].custom.length)) delete PROJ.overrides[k];
+    d.classList.remove('show'); saveDraft(); rerender && rerender();
+  }
+  d.classList.add('show');
+  setTimeout(() => (f.newCustom ? $('fdLabel') : $('fdValue')).focus(), 50);
+}
+
+function analyseSpace(sp, center){
+  const P = sp.buf.p, N = sp.buf.n, I = sp.buf.i;
+  if (!I.length) return null;
+  const bins = new Float64Array(90); let area = 0; const pts = [];
+  for (let t = 0; t < I.length; t += 3){
+    const a = I[t], b = I[t+1], c = I[t+2];
+    const ny = (N[a*3+1] + N[b*3+1] + N[c*3+1]) / 3;
+    if (ny < 0.7) continue;
+    const ax = P[a*3], az = P[a*3+2], bx = P[b*3], bz = P[b*3+2], cx = P[c*3], cz = P[c*3+2];
+    area += Math.abs((bx - ax) * (cz - az) - (cx - ax) * (bz - az)) / 2;
+    pts.push([ax, az], [bx, bz], [cx, cz]);
+    for (const [x0, z0, x1, z1] of [[ax, az, bx, bz], [bx, bz, cx, cz], [cx, cz, ax, az]]){
+      const len = Math.hypot(x1 - x0, z1 - z0); if (len < 1e-3) continue;
+      let deg = Math.atan2(z1 - z0, x1 - x0) * 180 / Math.PI; deg = ((deg % 90) + 90) % 90;
+      bins[Math.round(deg) % 90] += len;
+    }
+  }
+  if (!pts.length || area < 0.5) return null;
+  let best = 0; for (let k = 1; k < 90; k++) if (bins[k] > bins[best]) best = k;
+  const a = best * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+  let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+  for (const [x, z] of pts){ const u = x * ca + z * sa, v = -x * sa + z * ca; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
+  const uc = (u0 + u1) / 2, vc = (v0 + v1) / 2;
+  const cx = uc * ca - vc * sa, cz = uc * sa + vc * ca;
+  let U = [ca, sa], Vp = [-sa, ca], L = u1 - u0, Sd = v1 - v0;
+  if (Sd > L){ [L, Sd] = [Sd, L]; [U, Vp] = [Vp, [-U[0], -U[1]]]; }
+  // Möbel-Wand = die lange Seite, die näher an der Gebäudemitte liegt
+  const toC = [center.x - cx, center.z - cz];
+  const sideSign = (toC[0] * Vp[0] + toC[1] * Vp[1]) > 0 ? 1 : -1;
+  const V = [-Vp[0] * sideSign, -Vp[1] * sideSign]; // zeigt von der Wand in den Raum
+  const theta = Math.atan2(-U[1], U[0]);
+  return { area, cx, cz, U, V, L, S: Sd, theta };
+}
+
+/* ------------------------------------------------------------------ *
+ *  Beispiel-Möblierung je Raumtyp                                     *
+ *  u = entlang der langen Seite (Mitte = 0), v = Abstand von der Wand  *
+ * ------------------------------------------------------------------ */
+const PAL = { wood: '#b4875f', woodDark: '#6b4a33', fabric: '#8e9199', fabricWarm: '#cdbca4', white: '#f2efe9', dark: '#2c2d32',
+  plant: '#4f7d48', pot: '#b9a387', ceramic: '#fafaf8', steel: '#a3a8ad', rug: '#d9ccb7', bedding: '#efe9df', accent: '#a5694a', blue: '#5c7899', toy: '#e2b84f' };
+const box = (u, v, w, d, h, c, y = 0) => ({ u, v, w, d, h, c, y });
+const cyl = (u, v, r, h, c, y = 0) => ({ u, v, r, h, c, y, cyl: true, w: r * 2, d: r * 2 });
+function fits(p, L, S){ return Math.abs(p.u) + p.w / 2 <= L / 2 - 0.03 && p.v - p.d / 2 >= -0.01 && p.v + p.d / 2 <= S + 0.01; }
+const plantAt = (u, v) => [cyl(u, v, .2, .42, PAL.pot), cyl(u, v, .32, .75, PAL.plant, .42)];
+
+function furnish(kind, L, S, name){
+  const out = [], P = PAL;
+  if (L < 1.2 || S < 0.9) return out;
+  switch (kind){
+    case 'wohnen': {
+      const sw = Math.min(2.6, L * 0.5), sv = Math.min(S - 0.55, S * 0.5 + 1.25);
+      out.push(box(0, .25, Math.min(2, L * .45), .45, .5, P.wood), box(0, .06, 1.3, .05, .75, P.dark, .62));
+      out.push(box(0, sv - .55, Math.min(3, L * .6), Math.min(2.2, S * .45), .012, P.rug));
+      out.push(box(0, sv - 1.15, 1.1, .6, .06, P.woodDark, .34), box(0, sv - 1.15, .9, .45, .34, P.woodDark));
+      out.push(box(0, sv, sw, .95, .42, P.fabric), box(0, sv + .36, sw, .24, .85, P.fabric),
+               box(-sw / 2 + .1, sv, .2, .95, .62, P.fabric), box(sw / 2 - .1, sv, .2, .95, .62, P.fabric));
+      const au = -(sw / 2 + .8);
+      out.push(box(au, sv - .9, .8, .8, .42, P.fabricWarm), box(au - .32, sv - .9, .18, .8, .8, P.fabricWarm));
+      out.push(...plantAt(L / 2 - .4, S - .4), cyl(L / 2 - .4, .4, .03, 1.6, P.dark), cyl(L / 2 - .4, .4, .2, .3, P.bedding, 1.45));
+      if (L * S > 36){ // Essbereich im großen Wohnraum
+        const tu = L / 2 - 1.1;
+        out.push(box(tu, S * .35, .9, 1.6, .04, P.wood, .72), box(tu, S * .35, .7, 1.3, .72, P.woodDark));
+      }
+      break;
+    }
+    case 'essen': {
+      const tw = Math.min(2.0, L - 1.4), td = Math.min(.95, S - 1.4), tv = S / 2;
+      out.push(box(0, tv, tw, td, .04, P.wood, .72));
+      for (const su of [-1, 1]) for (const sv2 of [-1, 1]) out.push(box(su * (tw / 2 - .08), tv + sv2 * (td / 2 - .08), .06, .06, .72, P.woodDark));
+      const nC = Math.max(1, Math.floor(tw / .65));
+      for (let k = 0; k < nC; k++){
+        const cu = -tw / 2 + tw / nC * (k + .5);
+        for (const sgn of [-1, 1]){
+          const cv = tv + sgn * (td / 2 + .28);
+          out.push(box(cu, cv, .44, .44, .46, P.fabricWarm), box(cu, cv + sgn * .2, .44, .05, .45, P.fabricWarm, .46));
+        }
+      }
+      if (S > 3.2) out.push(box(0, .22, Math.min(1.8, L * .4), .42, .8, P.white));
+      out.push(...plantAt(-L / 2 + .4, .4));
+      break;
+    }
+    case 'kueche': {
+      const run = L - .1 - .7;
+      out.push(box(-.35, .31, run, .62, .86, P.white), box(-.35, .31, run, .64, .04, P.dark, .86));
+      out.push(box(L / 2 - .4, .33, .68, .66, 2.0, P.steel));
+      out.push(box(-.35 - run * .2, .3, .6, .5, .01, '#111', .9), box(-.35 + run * .2, .3, .55, .4, .02, P.steel, .9));
+      out.push(box(-.35, .18, run, .35, .7, P.white, 1.5));
+      if (S >= 3.4){
+        const iw = Math.min(2.2, L * .45), iv = Math.min(S - .9, S * .58);
+        out.push(box(0, iv, iw, .9, .88, P.woodDark), box(0, iv, iw + .1, 1.0, .04, P.white, .88));
+        for (let k = 0; k < 3; k++) out.push(cyl(-iw / 2 + iw / 3 * (k + .5), iv + .78, .19, .7, P.dark));
+      }
+      break;
+    }
+    case 'schlafen': {
+      const wardrobe = L >= 4;
+      const bu = wardrobe ? -.35 : 0;
+      out.push(box(bu, 1.1, 1.8, 2.1, .3, P.wood), box(bu, 1.1, 1.7, 2.0, .24, P.bedding, .3),
+               box(bu, 1.65, 1.76, .9, .05, P.blue, .52), box(bu - .45, .32, .62, .38, .14, '#ffffff', .54), box(bu + .45, .32, .62, .38, .14, '#ffffff', .54),
+               box(bu, .05, 1.95, .1, 1.05, P.fabricWarm));
+      for (const s of [-1, 1]) out.push(box(bu + s * 1.22, .25, .48, .4, .5, P.wood), cyl(bu + s * 1.22, .25, .1, .35, P.bedding, .5));
+      if (wardrobe) out.push(box(L / 2 - .33, Math.min(1.3, S / 2), .62, Math.min(2.4, S - .6), 2.2, P.white));
+      out.push(box(bu, 2.55, 2.2, 1.2, .012, P.rug));
+      break;
+    }
+    case 'kinder': {
+      out.push(box(-L / 2 + 1.07, .5, 2.0, .9, .3, P.wood), box(-L / 2 + 1.07, .5, 1.9, .82, .2, P.bedding, .3), box(-L / 2 + 1.5, .5, .7, .84, .05, P.toy, .5));
+      out.push(box(L / 2 - .7, .32, 1.2, .6, .74, P.white), cyl(L / 2 - .7, .9, .22, .46, P.blue));
+      out.push(box(0, S - .2, Math.min(1.4, L * .35), .35, 1.5, P.wood), cyl(0, S * .55, .7, .01, '#d6a07a'), box(.9, S * .55, .5, .4, .4, P.toy));
+      break;
+    }
+    case 'bad': {
+      out.push(box(-L / 2 + .75, .26, 1.1, .5, .82, P.woodDark), box(-L / 2 + .75, .26, 1.14, .52, .06, P.ceramic, .82));
+      const tu = -L / 2 + 1.75;
+      out.push(box(tu, .32, .38, .52, .4, P.ceramic), box(tu, .1, .4, .18, .8, P.ceramic));
+      out.push(box(L / 2 - .5, .5, .9, .9, .05, P.ceramic), box(L / 2 - .5, .97, .9, .02, 2.0, '#cfdde6'));
+      if (S >= 2.4) out.push(box(-.2, S - .4, 1.7, .75, .56, P.ceramic));
+      break;
+    }
+    case 'wc': {
+      out.push(box(0, .32, .38, .52, .4, P.ceramic), box(0, .1, .4, .18, .8, P.ceramic));
+      if (L > 1.6) out.push(box(L / 2 - .35, .2, .45, .35, .85, P.ceramic));
+      break;
+    }
+    case 'arbeiten': {
+      out.push(box(0, .4, 1.6, .75, .04, P.wood, .72), box(-.7, .4, .05, .7, .72, P.dark), box(.7, .4, .05, .7, .72, P.dark));
+      out.push(box(0, .12, .65, .05, .38, P.dark, .78), cyl(0, 1.15, .28, .48, P.dark), box(0, 1.38, .5, .07, .5, P.dark, .48));
+      out.push(box(-L / 2 + .2, Math.min(1.4, S / 2 + .3), .36, Math.min(2.0, S - .8), 2.0, P.wood));
+      out.push(box(L / 2 - .55, S - .55, .8, .8, .42, P.fabricWarm), ...plantAt(L / 2 - .35, .35));
+      break;
+    }
+    case 'flur': {
+      if (S >= 1.2) out.push(box(0, S / 2, L * .7, Math.min(.85, S - .4), .012, P.rug));
+      if (S >= 1.4) out.push(box(-L / 2 + .8, .17, 1.0, .3, .8, P.woodDark));
+      break;
+    }
+    case 'terrasse': {
+      const sv = Math.min(S - .5, 1.2);
+      out.push(box(0, .5, Math.min(2.4, L * .4), .85, .4, '#5b5e66'), box(0, .12, Math.min(2.4, L * .4), .22, .75, '#5b5e66'),
+               cyl(0, sv + .4, .45, .42, P.wood));
+      for (const s of [-1, 1]) out.push(box(s * Math.min(L / 2 - .8, 3), S - 1.1, .7, 1.9, .35, P.white));
+      for (let k = -1; k <= 1; k++) out.push(box(k * L * .3, S - .25, 1.0, .4, .5, P.dark), box(k * L * .3, S - .25, .9, .32, .35, P.plant, .5));
+      break;
+    }
+    case 'abstell': {
+      out.push(box(0, .2, L - .3, .4, 1.9, P.steel));
+      break;
+    }
+  }
+  return out;
+}
+
+/* ------------------------------------------------------------------ *
+ *  Licht & Boden an Modellgröße anpassen                              *
+ * ------------------------------------------------------------------ */
+function setupEnvironment(){
+  const { center, size } = model;
+  const R = Math.max(size.x, size.y, size.z) * 0.75 + 2;
+  model.R = R;
+  const gy = Math.min(model.bbox.min.y, ...model.S.map(s => s.floorY)) - 0.32;
+  ground.position.set(center.x, gy - 0.02, center.z); ground.scale.setScalar(R * 40);
+  sun.position.set(center.x - R * 1.6, center.y + R * 1.25, center.z + R * 1.3);
+  sun.target.position.copy(center);
+  const sc = sun.shadow.camera; const e = R * 1.4;
+  sc.left = -e; sc.right = e; sc.top = e; sc.bottom = -e; sc.near = 0.1; sc.far = R * 6; sc.updateProjectionMatrix();
+  sun.shadow.normalBias = 0.02;
+  fill.position.set(center.x + R * 2, center.y + R, center.z - R * 1.5); fill.target.position.copy(center);
+  scene.fog.near = R * 5; scene.fog.far = R * 30;
+  camera.near = Math.max(0.05, R * 0.01); camera.far = R * 200; camera.updateProjectionMatrix();
+  sky.scale.setScalar(R * 100);
+}
+
+
+/* ------------------------------------------------------------------ *
+ *  Ansicht: Zustand & Kamera                                          *
+ * ------------------------------------------------------------------ */
+const view = { mode: 'overview', focus: 0, room: null, elem: null, plan: false };
+const cam = { az: -0.65, el: 0.3, dist: 60, target: new THREE.Vector3() };
+const cur = { az: -0.65, el: 0.3, dist: 60, target: new THREE.Vector3() };
+let explodeCur = 0, furnOn = true, hovered = -1, lastInteract = performance.now(), ghostCur = 0, planCur = 0;
+let liftCur = [], cutCur = [];
+const OVERVIEW_EXPLODE = 0.4, PLAN_EL = 1.5;
+const isMobile = () => innerWidth <= 820;
+const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 5000);
+let activeCam = camera;
+
+function fitDist(r, fit){
+  const w = innerWidth, h = innerHeight, aspect = w / h;
+  const vh0 = THREE.MathUtils.degToRad(camera.fov) / 2, hh0 = Math.atan(Math.tan(vh0) * aspect);
+  const vh = isMobile() ? Math.atan(Math.tan(vh0) * 0.52) : vh0;
+  const hh = isMobile() ? hh0 : Math.atan(Math.tan(hh0) * Math.max(0.35, (w - 460) / w));
+  return fit * r / Math.sin(Math.min(vh, hh));
+}
+function overviewCam(keepAngle){
+  const { S, center, size, gap } = model;
+  const H = size.y + gap * OVERVIEW_EXPLODE * (S.length - 1);
+  cam.target.set(center.x, center.y + gap * OVERVIEW_EXPLODE * (S.length - 1) / 2, center.z);
+  cam.dist = fitDist(0.5 * Math.hypot(size.x, H, size.z), 1.08);
+  if (!keepAngle){ cam.az = -0.65; cam.el = 0.3; } else cam.el = Math.min(cam.el, 0.55);
+}
+function storeyCam(i){
+  const st = model.S[i], fb = st.bbox.isEmpty() ? model.bbox : st.bbox;
+  const c = fb.getCenter(new THREE.Vector3());
+  cam.target.set(c.x, st.floorY + 0.5, c.z);
+  cam.dist = fitDist(0.5 * Math.hypot(fb.max.x - fb.min.x, fb.max.z - fb.min.z) + (view.plan ? 1.6 : 0.6), view.plan ? 0.98 : 1.02);
+  cam.el = view.plan ? PLAN_EL : Math.max(Math.min(cam.el, 1.3), 0.95);
+}
+function focusOn(x, y, z, r){
+  cam.target.set(x, y, z);
+  cam.dist = fitDist(Math.max(2.4, r), 1.25);
+  cam.el = view.plan ? PLAN_EL : Math.max(Math.min(cam.el, 1.3), 0.9);
+}
+
+/* ------------------------------------------------------------------ *
+ *  Navigation                                                         *
+ * ------------------------------------------------------------------ */
+const $ = (id) => document.getElementById(id);
+function showPanel(id){ for (const p of ['pvOverview', 'pvStorey', 'pvDetail']) $(p).classList.toggle('show', p === id); $(id).scrollTop = 0; }
+function showOverview(){
+  view.mode = 'overview'; view.room = null; setElem(null); view.plan = false; updateSeg();
+  overviewCam(true); showPanel('pvOverview'); buildRoomLabels();
+}
+function openStorey(i){
+  if (!model || i < 0 || i >= model.S.length) return;
+  view.mode = 'storey'; view.focus = i; view.room = null; setElem(null);
+  storeyCam(i); fillStoreyPanel(); showPanel('pvStorey'); buildRoomLabels(); setHover(-1);
+}
+function backToStorey(){ view.room = null; setElem(null); storeyCam(view.focus); showPanel('pvStorey'); markRoom(); }
+function selectRoom(sp){
+  if (!sp || view.room === sp){ backToStorey(); return; }
+  setElem(null); view.room = sp; markRoom();
+  focusOn(sp.cx, sp.minY + 0.4, sp.cz, 0.5 * Math.hypot(sp.L, sp.S) + 0.8);
+  showRoomDetail(sp);
+}
+function selectElem(E){
+  if (!E){ backToStorey(); return; }
+  view.room = null; markRoom(); setElem(E);
+  const o = elemOBB(E);
+  if (view.mode === 'overview'){ openStorey(E.si); setElem(E); }
+  focusOn(o.cx, Math.min(o.minY + 0.5, model.S[E.si].floorY + 0.5), o.cz, Math.max(o.L, o.H) * 0.6 + 1.6);
+  showElemDetail(E);
+}
+function markRoom(){
+  for (const l of roomLabels) l.d.classList.toggle('on', l.sp === view.room);
+}
+function setPlan(on){
+  view.plan = on; updateSeg();
+  if (view.room) focusOn(view.room.cx, view.room.minY + 0.4, view.room.cz, 0.5 * Math.hypot(view.room.L, view.room.S) + 0.8);
+  else if (view.elem){ const o = elemOBB(view.elem); focusOn(o.cx, o.minY + 0.5, o.cz, Math.max(o.L, o.H) * 0.6 + 1.6); }
+  else storeyCam(view.focus);
+  if (!on) cam.el = 1.0;
+}
+function updateSeg(){ document.querySelectorAll('#viewSeg button').forEach(b => b.classList.toggle('on', (b.dataset.v === 'plan') === view.plan)); }
+document.querySelectorAll('#viewSeg button').forEach(b => b.onclick = () => setPlan(b.dataset.v === 'plan'));
+$('backBtn').onclick = showOverview;
+$('upBtn').onclick = () => openStorey(view.focus + 1);
+$('downBtn').onclick = () => openStorey(view.focus - 1);
+$('detailBack').onclick = backToStorey;
+addEventListener('keydown', e => {
+  if (!model || e.target.closest('input,select')) return;
+  if (e.key === 'Escape'){ if (view.room || view.elem) backToStorey(); else if (view.mode === 'storey') showOverview(); }
+  if (e.key === 'ArrowUp'){ e.preventDefault(); view.mode === 'storey' ? openStorey(view.focus + 1) : openStorey(model.S.length - 1); }
+  if (e.key === 'ArrowDown'){ e.preventDefault(); view.mode === 'storey' ? openStorey(view.focus - 1) : openStorey(0); }
+  if (e.key === 'g' && view.mode === 'storey') setPlan(!view.plan);
+});
+
+/* Hervorhebung eines Bauteils */
+let elemHi = [];
+function setElem(E){
+  for (const m of elemHi){ m.parent && m.parent.remove(m); m.geometry.dispose(); }
+  elemHi = []; view.elem = E || null;
+  if (!E) return;
+  for (const pc of E.pieces){
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', pc.mesh.geometry.attributes.position);
+    g.setAttribute('normal', pc.mesh.geometry.attributes.normal);
+    g.setIndex(new THREE.BufferAttribute(pc.mesh.geometry.index.array.slice(pc.start, pc.start + pc.count), 1));
+    const mat = new THREE.MeshBasicMaterial({ color: '#ffb070', transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, side: THREE.DoubleSide });
+    mat.clippingPlanes = pc.mesh.material.clippingPlanes || null;
+    const m = new THREE.Mesh(g, mat); m.renderOrder = 5; m.userData.hi = true;
+    pc.mesh.parent.add(m); elemHi.push(m);
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ *  Panel-Inhalte                                                      *
+ * ------------------------------------------------------------------ */
+const fmt = (n, d = 0) => (+n).toLocaleString('de-DE', { maximumFractionDigits: d, minimumFractionDigits: d });
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const levelOf = (i) => {
+  const base = model.S.findIndex(s => /erd|ground|^eg\b|^00?$/i.test(norm(s.name)));
+  const k = i - (base >= 0 ? base : 0);
+  return k === 0 ? 'EG' : (k > 0 ? k + '.' : 'U' + (-k));
+};
+function storeyStats(st){
+  const inside = st.spaces.filter(s => s.kind !== 'terrasse'), outside = st.spaces.filter(s => s.kind === 'terrasse');
+  return { n: st.spaces.length, area: inside.reduce((a, s) => a + s.area, 0), out: outside.reduce((a, s) => a + s.area, 0) };
+}
+const factsHTML = (arr) => arr.map(([b, s]) => `<div class="fact"><b>${b}</b><span>${s}</span></div>`).join('');
+const kvHTML = (rows) => rows.length ? `<dl class="kv">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : '';
+function fillOverview(){
+  const M = model, PF = projectFields();
+  const rr = () => { fillOverview(); };
+  $('ovTitle').innerHTML = esc(PF.name.value || 'Projekt') + pen(PF.name);
+  $('ovSub').innerHTML = (EDIT || visible(PF.sub)) ? esc(PF.sub.value || (EDIT ? '– keine Beschreibung –' : '')) + pen(PF.sub) : '';
+  const ad = $('ovAddr'); const showA = EDIT || visible(PF.address); ad.hidden = !showA;
+  ad.innerHTML = showA ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f0a86a" stroke-width="2"><path d="M12 22s7-7.2 7-12a7 7 0 1 0-14 0c0 4.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span>${esc(PF.address.value || '– keine Adresse –')}${pen(PF.address)}</span>` : '';
+  $('ovFacts').innerHTML = factsOf(projectFacts());
+  $('ovFactsAdd').innerHTML = addBtn(projectEnt(), '+ Eigene Kennzahl');
+  const fl = $('ovFloors'); fl.innerHTML = '';
+  for (let i = M.S.length - 1; i >= 0; i--){
+    const st = M.S[i], s = storeyStats(st);
+    const b = document.createElement('button'); b.className = 'floor'; b._i = i;
+    b.innerHTML = `<span class="lv">${levelOf(i)}</span><span><div class="nm">${esc(st.name)}</div>
+      <div class="sub">${s.n ? `${s.n} Räume · ${fmt(s.area)} m²${s.out ? ` + ${fmt(s.out)} m² außen` : ''}` : 'keine Räume im Modell'}</div></span><span class="go">›</span>`;
+    b.onclick = () => openStorey(i); b.onmouseenter = () => setHover(i); b.onmouseleave = () => setHover(-1);
+    fl.appendChild(b);
+  }
+  $('ovModelsSec').hidden = !EDIT;
+  if (EDIT){
+    $('ovModels').innerHTML = layers.map(l => `<li><span>${esc(l.fileName)}</span><span>${CATS[l.cat].label}</span></li>`).join('') +
+      `<li><span style="color:var(--accent)">Fachmodelle verwalten</span><span>›</span></li>`;
+    $('ovModels').querySelectorAll('li').forEach(li => li.onclick = () => openManager());
+  }
+  bindPens($('pvOverview'), rr);
+}
+function fillStoreyPanel(){
+  const M = model, i = view.focus, st = M.S[i], s = storeyStats(st);
+  const base = Math.min(...M.S.map(x => x.floorY)), lvl = st.floorY - base;
+  $('stEyebrow').textContent = `Geschoss ${i + 1} von ${M.S.length}`;
+  $('stTitle').textContent = st.name;
+  $('stFacts').innerHTML = factsHTML([[s.n || '–', 'Räume'], [s.n ? fmt(s.area, 1) + ' m²' : '–', 'Fläche innen'],
+    [(lvl >= 0 ? '+' : '') + fmt(lvl, 2) + ' m', 'Fußbodenhöhe'], [fmt(st.height, 2) + ' m', 'Geschosshöhe']]);
+  $('upBtn').disabled = i >= M.S.length - 1; $('downBtn').disabled = i <= 0;
+  const ul = $('stRooms'); ul.innerHTML = '';
+  let tot = 0;
+  for (const sp of st.spaces){
+    tot += sp.area;
+    const k = sp.kind ? KINDS[sp.kind] : null;
+    const li = document.createElement('li'); li._sp = sp;
+    li.innerHTML = `<span class="dot" style="background:${k ? k.color : '#666'}"></span>
+      <span>${esc(sp.number ? sp.number + ' ' : '')}${esc(roomName(sp))}${k ? `<span class="tag">${k.label}</span>` : (EDIT ? '<span class="tag warn">kein Raumtyp</span>' : '')}
+      <div class="k">${fmt(sp.L, 2)} × ${fmt(sp.S, 2)} m</div></span><span class="a">${fmt(sp.area, 1)} m²</span>`;
+    li.onclick = () => selectRoom(sp); ul.appendChild(li);
+  }
+  if (!st.spaces.length) ul.innerHTML = '<li style="cursor:default;color:var(--muted)">In diesem Geschoss sind keine Räume hinterlegt.</li>';
+  $('stTotal').innerHTML = st.spaces.length ? `<span>Summe</span><b>${fmt(tot, 1)} m²</b>` : '';
+}
+const DIRS = ['Norden', 'Nordosten', 'Osten', 'Südosten', 'Süden', 'Südwesten', 'Westen', 'Nordwesten'];
+function compassOf(x, z, cx, cz){
+  const n = model.north, e = [-n.z, n.x];
+  const dx = x - cx, dz = z - cz;
+  const b = (Math.atan2(dx * e[0] + dz * e[1], dx * n.x + dz * n.z) * 180 / Math.PI + 360) % 360;
+  return DIRS[Math.round(b / 45) % 8];
+}
+function groupItems(items){
+  const g = new Map();
+  for (const E of items){
+    const info = elemInfo(E);
+    let label;
+    if (/PIPESEGMENT/.test(E.tn) && /fussboden|fußboden|fbh|underfloor/i.test(info.name)) label = 'Fußbodenheizung';
+    else if (/^IFC(PIPE|DUCT|CABLE)/.test(E.tn)) continue;
+    else label = elemFieldsAll(E).title.value.replace(/\s+(Wohnen|Essen|Küche|Bad|Flur|Schlafzimmer|Kinderzimmer|Arbeitszimmer).*$/, '');
+    if (!g.has(label)) g.set(label, []);
+    g.get(label).push(E);
+  }
+  return [...g.entries()];
+}
+function bindItemClicks(root){ root.querySelectorAll('li[data-ei]').forEach(li => li.onclick = () => selectElem(ELEMS[+li.dataset.ei])); }
+function showRoomDetail(sp){
+  if (view.room !== sp) return;
+  const k = sp.kind ? KINDS[sp.kind] : null, R = roomFields(sp);
+  const nameF = field(roomEnt(sp), 'name', 'Raumname', { value: sp.name, src: sp.longName ? 'Attribut · LongName' : 'Attribut · Name' });
+  const t = $('dtType'); t.style.setProperty('--c', k ? k.color : '#888'); t.querySelector('span').textContent = `Raum ${sp.number}${k ? ' · ' + k.label : ''}`;
+  $('dtTitle').innerHTML = esc(nameF.value) + pen(nameF);
+  $('dtFacts').innerHTML = factsOf(R.facts);
+  const wins = sp.items.filter(E => /^IFCWINDOW/.test(E.tn)), doors = sp.items.filter(E => /^IFCDOOR/.test(E.tn));
+  let html = '';
+  const rowsHtml = kvOf(R.rows);
+  if (rowsHtml || EDIT) html += `<h3>Ausstattung & Oberflächen</h3>${rowsHtml}${addBtn(roomEnt(sp))}`;
+  const fd = [...wins, ...doors];
+  if (fd.length) html += `<h3>Fenster & Türen</h3><ul class="list">${fd.map(E => { const F = elemFieldsAll(E); const d = F.dims; const u = F.rows.find(r => r.key === 'thermaltransmittance');
+    return `<li data-ei="${E.ei}"><span>${esc(F.title.value)}</span><span>${esc(d[0].value.replace(' m', ''))} × ${esc(d[1].value)}${u && visible(u) ? ' · U ' + esc(String(u.value).split(' ')[0]) : ''}</span></li>`; }).join('')}</ul>`;
+  const groups = groupItems(sp.items.filter(E => !/^IFC(WINDOW|DOOR|WALL|SLAB|ROOF|RAILING|COLUMN|BEAM|FOOTING|COVERING)/.test(E.tn)));
+  if (groups.length) html += `<h3>Technik im Raum</h3><ul class="list">${groups.map(([lab, els]) => `<li data-ei="${els[0].ei}"><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;background:${(SYS[els[0].sys] || SYS.oth).color}"></i>${esc(lab)}</span><span>${els.length > 1 ? els.length + '×' : '✓'}</span></li>`).join('')}</ul>`;
+  if (EDIT) html += `<p class="small" style="margin-top:16px">${k ? 'Raumtyp aus ' + esc(sp.source) + '.' : 'Kein Raumtyp im Modell – deshalb keine Beispielmöbel.'} Stift = Wert ändern, Parameter wählen oder ausblenden.</p>`;
+  else html += `<p class="small" style="margin-top:16px">Möbel sind Beispiele zur Orientierung.</p>`;
+  $('dtBody').innerHTML = html; bindItemClicks($('dtBody'));
+  bindPens($('pvDetail'), () => { showRoomDetail(sp); buildRoomLabels(); });
+  showPanel('pvDetail', true);
+}
+function showElemDetail(E){
+  if (view.elem !== E) return;
+  const F = elemFieldsAll(E);
+  const t = $('dtType'); t.style.setProperty('--c', (SYS[E.sys] || SYS.oth).color); t.querySelector('span').textContent = `${typeDE(E, elemInfo(E))} · ${(SYS[E.sys] || SYS.oth).label}`;
+  $('dtTitle').innerHTML = esc(F.title.value) + pen(F.title);
+  $('dtFacts').innerHTML = factsOf(F.dims);
+  const raw = rawProps(E);
+  $('dtBody').innerHTML = `<h3>Kurzinfo</h3>${kvOf(F.rows)}${addBtn(elemEnt(E))}` +
+    (EDIT && raw.length ? `<details><summary>Alle Angaben aus der IFC (${raw.length})</summary>${kvHTML(raw)}</details>` : '') +
+    `<p class="small" style="margin-top:14px">${EDIT ? 'Stift = Wert ändern, anderen IFC-Parameter wählen oder für den Bauherrn ausblenden.' : 'Maße aus dem 3D-Modell.'}</p>`;
+  bindPens($('pvDetail'), () => showElemDetail(E));
+  showPanel('pvDetail', true);
+}
+/* ------------------------------------------------------------------ *
+ *  Beschriftungen & Maßlinien                                         *
+ * ------------------------------------------------------------------ */
+const labelsEl = $('labels'), dimsEl = $('dims');
+let roomLabels = [], storeyLabels = [];
+function buildStoreyLabels(){
+  for (const l of storeyLabels) l.d.remove();
+  storeyLabels = [];
+  const step = Math.ceil(model.S.length / 12);
+  model.S.forEach((st, i) => {
+    if (i % step && i !== model.S.length - 1) return;
+    const d = document.createElement('div'); d.className = 'lbl storey'; d.textContent = st.name;
+    d.onclick = () => openStorey(i); d.onmouseenter = () => setHover(i); d.onmouseleave = () => setHover(-1);
+    labelsEl.appendChild(d); storeyLabels.push({ d, st, i });
+  });
+}
+function buildRoomLabels(){
+  for (const l of roomLabels) l.d.remove();
+  roomLabels = [];
+  if (!model || view.mode !== 'storey') return;
+  for (const sp of model.S[view.focus].spaces){
+    const d = document.createElement('div'); d.className = 'lbl';
+    d.innerHTML = `${esc(roomName(sp))}<small>${fmt(sp.area, 1)} m²</small><small class="dm">${fmt(sp.L, 2)} × ${fmt(sp.S, 2)} m</small>`;
+    d.onclick = () => selectRoom(sp);
+    labelsEl.appendChild(d); roomLabels.push({ d, sp, dm: d.querySelector('.dm') });
+  }
+}
+// Grundfläche eines Geschosses (orientiertes Rechteck aus den Wänden)
+function storeyFootprint(st){
+  if (st._fp !== undefined) return st._fp;
+  const walls = st.elems.filter(E => E.sys === 'arc' && /^IFCWALL/.test(E.tn));
+  if (!walls.length){ st._fp = null; return null; }
+  let best = walls[0]; for (const w of walls) if (elemOBB(w).L > elemOBB(best).L) best = w;
+  const U = elemOBB(best).U, P = [-U[1], U[0]];
+  let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+  for (const w of walls){
+    const o = elemOBB(w), WP = [-o.U[1], o.U[0]];
+    for (const a of [-1, 1]) for (const b of [-1, 1]){
+      const x = o.cx + a * o.U[0] * o.L / 2 + b * WP[0] * o.T / 2, z = o.cz + a * o.U[1] * o.L / 2 + b * WP[1] * o.T / 2;
+      const u = x * U[0] + z * U[1], v = x * P[0] + z * P[1];
+      u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v);
+    }
+  }
+  const pt = (u, v) => [u * U[0] + v * P[0], u * U[1] + v * P[1]];
+  st._fp = { corners: [pt(u0, v0), pt(u1, v0), pt(u1, v1), pt(u0, v1)], lens: [u1 - u0, v1 - v0, u1 - u0, v1 - v0] };
+  return st._fp;
+}
+function dimLine(p, a, b, text, off){
+  // a, b: Bildschirmpunkte; off: Versatz (Pixel) senkrecht
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy); if (L < 30) return '';
+  const nx = -dy / L * off, ny = dx / L * off;
+  const A = [a[0] + nx, a[1] + ny], B = [b[0] + nx, b[1] + ny];
+  const tx = dx / L * 6, ty = dy / L * 6;
+  let ang = Math.atan2(dy, dx) * 180 / Math.PI; if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
+  const mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2;
+  return `<line x1="${a[0]}" y1="${a[1]}" x2="${A[0]}" y2="${A[1]}" stroke="${p}" stroke-opacity=".5"/><line x1="${b[0]}" y1="${b[1]}" x2="${B[0]}" y2="${B[1]}" stroke="${p}" stroke-opacity=".5"/>` +
+    `<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="${p}" stroke-width="1.4"/>` +
+    `<line x1="${A[0] - ty + tx}" y1="${A[1] + tx + ty}" x2="${A[0] + ty - tx}" y2="${A[1] - tx - ty}" stroke="${p}" stroke-width="1.6"/>` +
+    `<line x1="${B[0] - ty + tx}" y1="${B[1] + tx + ty}" x2="${B[0] + ty - tx}" y2="${B[1] - tx - ty}" stroke="${p}" stroke-width="1.6"/>` +
+    `<text x="${mx}" y="${my}" dy="-6" text-anchor="middle" transform="rotate(${ang} ${mx} ${my})">${text}</text>`;
+}
+
+/* ------------------------------------------------------------------ *
+ *  Hover                                                              *
+ * ------------------------------------------------------------------ */
+const HOT = new THREE.Color('#8a4512'), BLACK = new THREE.Color(0);
+function setHover(i){
+  if (!model || i === hovered) return;
+  hovered = i;
+  model.S.forEach((st, k) => { for (const m of st.solid) m.emissive.copy(k === i ? HOT : BLACK); });
+  document.querySelectorAll('.floor').forEach(b => b.classList.toggle('hot', b._i === i));
+  for (const l of storeyLabels) l.d.classList.toggle('hot', l.i === i);
+}
+
+/* ------------------------------------------------------------------ *
+ *  Ebenen-Schalter (Fachmodelle)                                      *
+ * ------------------------------------------------------------------ */
+function buildLayerBar(){
+  const bar = $('layerbar'); bar.innerHTML = '';
+  if (!model) return;
+  const present = SYS_ORDER.filter(s => model.present.has(s));
+  if (present.length < 2 && present[0] === 'arc') return;
+  for (const s of present){
+    const b = document.createElement('button'); b.className = 'lchip' + (sysOn[s] ? ' on' : '');
+    b.style.setProperty('--c', s === 'arc' ? '#e8dccb' : SYS[s].color);
+    b.innerHTML = `<i></i>${SYS[s].label}`;
+    b.onclick = () => { sysOn[s] = !sysOn[s]; b.classList.toggle('on', sysOn[s]); lastInteract = performance.now(); };
+    bar.appendChild(b);
+  }
+}
+const techVisible = () => model && SYS_ORDER.some(s => s !== 'arc' && sysOn[s] && model.present.has(s));
+
+/* ------------------------------------------------------------------ *
+ *  Maus & Touch                                                       *
+ * ------------------------------------------------------------------ */
+const ray = new THREE.Raycaster();
+const ptrs = new Map(); let down = null, pinch0 = 0;
+function ndc(e){ return new THREE.Vector2((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); }
+function elemFromHit(h){
+  const rs = h.object.userData.ranges; if (!rs) return null;
+  const idx = h.faceIndex * 3;
+  let lo = 0, hi = rs.length - 1;
+  while (lo <= hi){ const mid = (lo + hi) >> 1, r = rs[mid]; if (idx < r.start) hi = mid - 1; else if (idx >= r.start + r.count) lo = mid + 1; else return r.E; }
+  return null;
+}
+function pick(e){
+  if (!model) return null;
+  ray.setFromCamera(ndc(e), activeCam);
+  const objs = [];
+  model.S.forEach((st, i) => {
+    if (!st.group.visible) return;
+    st.group.traverse(o => {
+      if (!o.isMesh || o.userData.hi) return;
+      let p = o; while (p && p !== st.group){ if (!p.visible) return; p = p.parent; }
+      if (o.userData.space && !(view.mode === 'storey' && i === view.focus)) return;
+      objs.push(o);
+    });
+  });
+  for (const h of ray.intersectObjects(objs, false)){
+    const mat = h.object.material;
+    if (mat.clippingPlanes && mat.clippingPlanes.some(pl => pl.distanceToPoint(h.point) < 0)) continue;
+    if (mat.opacity !== undefined && mat.opacity < 0.05) continue;
+    const ud = h.object.userData;
+    if (ud.space) return { room: ud.space };
+    let si = ud.si; if (si == null){ let p = h.object; while (p && p.userData.si == null) p = p.parent; si = p ? p.userData.si : null; }
+    if (view.mode === 'overview') return { storey: si };
+    if (ud.furniture){ const t = ray.intersectObjects(model.S[view.focus].tiles.children, false)[0]; if (t) return { room: t.object.userData.space }; continue; }
+    if (ghostCur > 0.5 && ud.sys === 'arc') continue;
+    const E = elemFromHit(h);
+    if (E){
+      if (/^IFC(SLAB|COVERING)/.test(E.tn) && E.si === view.focus){
+        const t = ray.intersectObjects(model.S[view.focus].tiles.children, false)[0]; if (t) return { room: t.object.userData.space };
+      }
+      return { elem: E };
+    }
+  }
+  return null;
+}
+canvas.addEventListener('pointerdown', e => {
+  canvas.setPointerCapture(e.pointerId);
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ptrs.size === 1) down = { x: e.clientX, y: e.clientY, t: performance.now(), moved: false };
+  if (ptrs.size === 2){ const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); down && (down.moved = true); }
+  lastInteract = performance.now();
+});
+let hoverPending = null;
+canvas.addEventListener('pointermove', e => {
+  const p = ptrs.get(e.pointerId);
+  if (!p){ if (e.pointerType === 'mouse') hoverPending = e; return; }
+  const dx = e.clientX - p.x, dy = e.clientY - p.y;
+  p.x = e.clientX; p.y = e.clientY;
+  if (ptrs.size === 1){
+    if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6){ down.moved = true; canvas.classList.add('dragging'); }
+    if (down && down.moved){ cam.az -= dx * 0.0065; if (!view.plan) cam.el = THREE.MathUtils.clamp(cam.el + dy * 0.0045, 0.04, 1.5); }
+  } else if (ptrs.size === 2){
+    const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (pinch0 > 0) cam.dist = clampDist(cam.dist * pinch0 / d); pinch0 = d;
+  }
+  lastInteract = performance.now();
+});
+function doHover(e){
+  const h = pick(e);
+  if (view.mode === 'overview'){ const i = h && h.storey != null ? h.storey : -1; setHover(i); canvas.classList.toggle('hover', i >= 0); }
+  else canvas.classList.toggle('hover', !!(h && (h.room || h.elem)));
+}
+function endPtr(e){
+  const wasTap = down && !down.moved && ptrs.size === 1 && performance.now() - down.t < 500;
+  ptrs.delete(e.pointerId);
+  if (ptrs.size < 2) pinch0 = 0;
+  canvas.classList.remove('dragging');
+  if (wasTap){
+    const h = pick(e);
+    if (h && h.room) selectRoom(h.room);
+    else if (h && h.elem) selectElem(h.elem);
+    else if (h && h.storey != null){ if (view.mode === 'overview') openStorey(h.storey); }
+    else if (view.mode === 'storey' && (view.room || view.elem)) backToStorey();
+  }
+  if (!ptrs.size) down = null;
+}
+canvas.addEventListener('pointerup', endPtr);
+canvas.addEventListener('pointercancel', endPtr);
+canvas.addEventListener('pointerleave', () => { if (!ptrs.size && view.mode === 'overview') setHover(-1); });
+canvas.addEventListener('wheel', e => { e.preventDefault(); cam.dist = clampDist(cam.dist * Math.exp(e.deltaY * 0.0012)); lastInteract = performance.now(); }, { passive: false });
+const clampDist = d => model ? THREE.MathUtils.clamp(d, 1.5, model.R * 9) : d;
+
+/* ------------------------------------------------------------------ *
+ *  Render-Schleife                                                    *
+ * ------------------------------------------------------------------ */
+let last = performance.now();
+const tmp = new THREE.Vector3(), right = new THREE.Vector3();
+function resize(){
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  for (const c of [camera, ortho]){
+    if (!isMobile()) c.setViewOffset(w, h, -Math.min(230, w * 0.2), 0, w, h);
+    else c.setViewOffset(w, h, 0, h * 0.22, w, h);
+  }
+  camera.updateProjectionMatrix();
+  if (model){ if (view.mode === 'overview') overviewCam(true); else if (view.room) focusOn(view.room.cx, view.room.minY + 0.4, view.room.cz, 0.5 * Math.hypot(view.room.L, view.room.S) + 0.8); else if (!view.elem) storeyCam(view.focus); }
+}
+addEventListener('resize', resize);
+const sunBase = new THREE.Vector3();
+
+function frame(now){
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (!model){ renderer.render(scene, camera); return; }
+  if (hoverPending){ doHover(hoverPending); hoverPending = null; }
+  const k = 1 - Math.exp(-dt * 4.2);
+  if (view.mode === 'overview' && now - lastInteract > 5000 && !ptrs.size) cam.az += dt * 0.05;
+  cur.az += (cam.az - cur.az) * k; cur.el += (cam.el - cur.el) * k;
+  cur.dist = Math.exp(Math.log(cur.dist) + (Math.log(cam.dist) - Math.log(cur.dist)) * k);
+  cur.target.lerp(cam.target, k);
+  camera.position.set(cur.target.x + cur.dist * Math.cos(cur.el) * Math.sin(cur.az), cur.target.y + cur.dist * Math.sin(cur.el), cur.target.z + cur.dist * Math.cos(cur.el) * Math.cos(cur.az));
+  camera.lookAt(cur.target);
+  // Grundriss: echte Draufsicht ohne Perspektive
+  planCur += ((view.plan && view.mode === 'storey' ? 1 : 0) - planCur) * k;
+  if (view.plan && view.mode === 'storey' && cur.el > 1.4){
+    const hh = cur.dist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), hw = hh * camera.aspect;
+    ortho.left = -hw; ortho.right = hw; ortho.top = hh; ortho.bottom = -hh; ortho.near = 0.1; ortho.far = cur.dist * 4 + 200;
+    ortho.position.set(cur.target.x, cur.target.y + cur.dist * 2, cur.target.z);
+    ortho.up.set(-Math.sin(cur.az), 0, -Math.cos(cur.az));
+    ortho.lookAt(cur.target); ortho.updateProjectionMatrix(); ortho.updateMatrixWorld();
+    activeCam = ortho;
+  } else activeCam = camera;
+  sky.position.copy(camera.position);
+  // Sonne im Grundriss steil von oben (kurze Schatten)
+  const R = model.R, c = model.center;
+  sun.position.set(c.x - R * 1.6 * (1 - planCur * .8), c.y + R * (1.25 + planCur * 2), c.z + R * 1.3 * (1 - planCur * .8));
+
+  const { S, gap } = model;
+  const storeyMode = view.mode === 'storey';
+  explodeCur += ((storeyMode ? 0 : OVERVIEW_EXPLODE) - explodeCur) * k;
+  ghostCur += ((techVisible() && sysOn.arc ? 1 : 0) - ghostCur) * k;
+  const arcAlpha = 1 - ghostCur * 0.85;
+  const liftMax = model.R * 0.9 + 4;
+  S.forEach((st, i) => {
+    liftCur[i] += ((storeyMode && i > view.focus ? 1 : 0) - liftCur[i]) * k;
+    cutCur[i] += ((storeyMode && i === view.focus ? 1 : 0) - cutCur[i]) * k;
+    const y = explodeCur * gap * i + liftCur[i] * liftMax;
+    const op = 1 - THREE.MathUtils.smoothstep(liftCur[i], 0.05, 0.6);
+    st.group.position.y = y;
+    st.group.visible = op > 0.01;
+    for (const s in st.sysGroups) st.sysGroups[s].visible = !!sysOn[s];
+    for (const m of st.mats){
+      const isArc = st.arcMats.includes(m);
+      const a = op * (isArc ? arcAlpha : 1);
+      if (m.userData.glass){ m.opacity = 0.32 * a; continue; }
+      const want = a < 0.999;
+      if (m.transparent !== want){ m.transparent = want; m.needsUpdate = true; }
+      m.opacity = a; m.depthWrite = !(isArc && ghostCur > 0.5);
+    }
+    st.plane.constant = cutCur[i] > 0.002 ? THREE.MathUtils.lerp(st.topY + 1.5, st.cutY, THREE.MathUtils.smoothstep(cutCur[i], 0, 0.8)) + y : 1e6;
+    st.techPlane.constant = cutCur[i] > 0.002 ? st.topY - 0.02 + y : 1e6;
+    st.furn.visible = furnOn && sysOn.arc && ghostCur < 0.6;
+    let anyTile = false;
+    for (const t of st.tiles.children){
+      const sp = t.userData.space;
+      const base = 0.22 + planCur * 0.18;
+      const tgt = storeyMode && i === view.focus && ghostCur < 0.6 ? (view.room ? (view.room === sp ? 0.62 : 0.08) : base) : 0;
+      t.material.opacity += (tgt - t.material.opacity) * k;
+      t.visible = t.material.opacity > 0.004; anyTile ||= t.visible;
+    }
+    st.tiles.visible = anyTile;
+  });
+
+  renderer.render(scene, activeCam);
+
+  // Beschriftungen
+  const W = innerWidth, H = innerHeight;
+  const project = (v) => { tmp.copy(v).project(activeCam); return [(tmp.x * .5 + .5) * W, (-tmp.y * .5 + .5) * H, tmp.z]; };
+  const fy = S[view.focus] ? S[view.focus].group.position.y : 0;
+  const settle = storeyMode ? THREE.MathUtils.smoothstep(cutCur[view.focus] || 0, 0.6, 0.95) * (1 - ghostCur * 0.6) : 0;
+  for (const { d, sp, dm } of roomLabels){
+    const [x, y, z] = project(tmp.set(sp.cx, sp.minY + 0.15 + fy, sp.cz));
+    d.style.opacity = z < 1 ? settle * (view.room && view.room !== sp ? 0.45 : 1) : 0;
+    d.style.pointerEvents = settle > 0.5 ? 'auto' : 'none';
+    d.style.left = Math.round(x) + 'px'; d.style.top = Math.round(y) + 'px';
+    dm.style.display = planCur > 0.5 ? 'block' : 'none';
+  }
+  right.setFromMatrixColumn(activeCam.matrixWorld, 0);
+  const halfW = Math.max(model.size.x, model.size.z) * 0.55;
+  const showSt = THREE.MathUtils.smoothstep(explodeCur, OVERVIEW_EXPLODE * 0.5, OVERVIEW_EXPLODE * 0.95) * (storeyMode ? 0 : 1);
+  for (const { d, st } of storeyLabels){
+    const v = new THREE.Vector3(model.center.x, (st.floorY + st.topY) / 2 + st.group.position.y, model.center.z).addScaledVector(right, halfW);
+    const [x, y] = project(v);
+    d.style.opacity = showSt; d.style.pointerEvents = showSt > 0.5 ? 'auto' : 'none';
+    d.style.left = Math.round(Math.min(x, W - d.offsetWidth - 10)) + 'px'; d.style.top = Math.round(y) + 'px';
+  }
+  // Maßlinien
+  let svg = '';
+  const st = S[view.focus];
+  if (storeyMode && planCur > 0.6 && st){
+    const fp = storeyFootprint(st);
+    if (fp){
+      const yy = st.cutY + fy;
+      const P = fp.corners.map(([x, z]) => project(tmp.set(x, yy, z)));
+      const cxS = P.reduce((a, p) => a + p[0], 0) / 4, cyS = P.reduce((a, p) => a + p[1], 0) / 4;
+      const edges = [0, 1, 2, 3].map(e => { const a = P[e], b = P[(e + 1) % 4]; return { e, a, b, mx: (a[0] + b[0]) / 2, my: (a[1] + b[1]) / 2 }; });
+      const bottom = edges.reduce((m, x) => x.my > m.my ? x : m), left = edges.reduce((m, x) => x.mx < m.mx ? x : m);
+      for (const ed of [bottom, left]){
+        const out = ((ed.mx - cxS) * -(ed.b[1] - ed.a[1]) + (ed.my - cyS) * (ed.b[0] - ed.a[0])) > 0 ? 34 : -34;
+        svg += dimLine('#f0a86a', ed.a, ed.b, fmt(fp.lens[ed.e], 2) + ' m', out);
+      }
+    }
+  }
+  if (view.elem && storeyMode){
+    const E = view.elem, o = elemOBB(E);
+    const yy = Math.min(o.maxY, model.S[E.si].cutY) + model.S[E.si].group.position.y + 0.02;
+    const a = project(tmp.set(o.cx - o.U[0] * o.L / 2, yy, o.cz - o.U[1] * o.L / 2)), b = project(tmp.set(o.cx + o.U[0] * o.L / 2, yy, o.cz + o.U[1] * o.L / 2));
+    const len = /^IFC(WINDOW|DOOR)/.test(E.tn) && elemInfo(E).w ? elemInfo(E).w : o.L;
+    svg += dimLine('#ffd3a8', a, b, fmt(len, 2) + ' m', 22);
+  }
+  dimsEl.innerHTML = svg;
+  // Kompass
+  const n0 = project(tmp.copy(cur.target)), n1 = project(tmp.copy(cur.target).addScaledVector(model.north, 5));
+  $('compassRose').style.transform = `rotate(${Math.atan2(n1[0] - n0[0], -(n1[1] - n0[1])) * 180 / Math.PI}deg)`;
+}
+
+/* ------------------------------------------------------------------ *
+ *  Laden, Fachmodelle verwalten                                       *
+ * ------------------------------------------------------------------ */
+const loader = $('loader'), loaderText = $('loaderText'), loaderSub = $('loaderSub'), loaderClose = $('loaderClose');
+const spinner = loader.querySelector('.spinner');
+function showLoader(t, sub = ''){ loader.classList.add('show'); spinner.style.display = ''; loaderClose.style.display = 'none'; loaderText.textContent = t; loaderSub.textContent = sub; }
+function showError(t){ loader.classList.add('show'); spinner.style.display = 'none'; loaderClose.style.display = ''; loaderText.textContent = 'Das hat nicht geklappt'; loaderSub.textContent = t; }
+loaderClose.onclick = () => loader.classList.remove('show');
+const nextFrame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+let pending = [];
+function closeLayer(l){ try { ifcApi && ifcApi.CloseModel(l.raw.modelID); } catch(e){} }
+
+/* ---------- Entwurf im Browser (nur Bearbeiter) ---------- */
+const idb = (() => {
+  let dbp = null;
+  const open = () => dbp ||= new Promise((res, rej) => { const r = indexedDB.open('ifc-studio', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  const tx = async (mode, fn) => { const db = await open(); return new Promise((res, rej) => { const t = db.transaction('kv', mode); const st = t.objectStore('kv'); const q = fn(st); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }); };
+  return { get: (k) => tx('readonly', s => s.get(k)).catch(() => null), set: (k, v) => tx('readwrite', s => s.put(v, k)).catch(() => null),
+           del: (k) => tx('readwrite', s => s.delete(k)).catch(() => null), clear: () => tx('readwrite', s => s.clear()).catch(() => null) };
+})();
+let saveTimer = null;
+function saveDraft(){
+  if (MODE !== 'editor') return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    PROJ.models = layers.map(l => ({ file: l.file, name: l.fileName, cat: l.cat }));
+    await idb.set('proj', JSON.parse(JSON.stringify(PROJ)));
+    for (const l of layers) if (!l.saved){ await idb.set('file:' + l.file, l.bytes); l.saved = true; }
+    setDraftState('Entwurf gespeichert');
+  }, 250);
+}
+function setDraftState(t){ const el = $('draftState'); if (el){ el.textContent = t; el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 900); } }
+const uniqueFile = (name) => { let base = 'models/' + name.replace(/[^\w.\-]+/g, '_'), f = base, n = 2; while (layers.some(l => l.file === f) || pending.some(l => l.file === f)) f = base.replace(/\.ifc$/i, '') + '_' + (n++) + '.ifc'; return f; };
+
+async function rebuild(){
+  showLoader('Modell wird aufgebaut…', MODE === 'editor' ? layers.map(l => l.fileName).join(' · ') : '');
+  await nextFrame();
+  try {
+    ELEM_INFO.clear();
+    if (!layers.length){ disposeModel(); loader.classList.remove('show'); return; }
+    buildModel();
+    liftCur = model.S.map(() => 0); cutCur = model.S.map(() => 0); explodeCur = 0; hovered = -1; ghostCur = techVisible() && sysOn.arc ? 1 : 0;
+    view.focus = model.focus; view.plan = false; updateSeg();
+    overviewCam(false);
+    cur.az = cam.az - 0.9; cur.el = 0.12; cur.dist = cam.dist * 1.8; cur.target.copy(cam.target);
+    fillOverview(); buildStoreyLabels(); buildLayerBar(); showOverview();
+    document.title = (projectFields().name.value || 'Projekt') + (MODE === 'editor' ? ' · Bearbeiten' : '');
+    loader.classList.remove('show');
+  } catch (e){ console.error(e); showError(e.message || String(e)); }
+}
+async function addFiles(files){
+  if (MODE !== 'editor' || !files.length) return;
+  showLoader(files.length > 1 ? `${files.length} IFC-Dateien werden gelesen…` : 'IFC wird gelesen…', [...files].map(f => f.name).join(' · '));
+  await nextFrame();
+  try {
+    for (const f of files){
+      const bytes = new Uint8Array(await f.arrayBuffer());
+      const raw = await parseIFC(bytes, f.name);
+      const g = guessCategory(f.name, raw.stats);
+      pending.push({ id: ++layerSeq, cat: g.cat, why: g.why, raw, fileName: f.name, bytes, file: uniqueFile(f.name) });
+    }
+    loader.classList.remove('show');
+    openManager(true);
+  } catch (e){ console.error(e); showError(e.message || String(e)); }
+}
+let mgrSnapshot = null;
+function openManager(fromUpload = false){
+  mgrSnapshot = layers.map(l => [l, l.cat]);
+  $('mgrTitle').textContent = fromUpload ? 'Kategorie wählen' : 'Fachmodelle';
+  $('mgrHint').textContent = fromUpload
+    ? 'Zu welchem Gewerk gehört die neue Datei? Die Seite schlägt eine Kategorie vor – bitte kurz prüfen.'
+    : 'Jede IFC hat eine Kategorie. Alle Modelle werden passgenau übereinandergelegt; der Bauherr kann sie oben rechts ein- und ausschalten, sieht aber keine Dateien.';
+  renderManager(); $('mgr').classList.add('show');
+}
+function renderManager(){
+  const opts = (sel) => Object.entries(CATS).map(([k, c]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${c.label}</option>`).join('');
+  const row = (l, isNew) => `<div class="mrow${isNew ? ' new' : ''}" data-id="${l.id}"><div><div class="fn">${esc(l.fileName)}</div>
+      <div class="why">${isNew ? 'Vorschlag ' + esc(l.why) : `${l.raw.elements.length} Bauteile${l.raw.spaces.length ? ' · ' + l.raw.spaces.length + ' Räume' : ''}`}</div></div>
+      <select aria-label="Kategorie">${opts(l.cat)}</select><button class="btn icon" title="Entfernen" aria-label="Entfernen">×</button></div>`;
+  $('mgrList').innerHTML = pending.map(l => row(l, true)).join('') + layers.map(l => row(l, false)).join('') ||
+    '<p class="small" style="padding:14px 0;border-top:1px solid var(--line)">Noch keine Modelle geladen.</p>';
+  $('mgrList').querySelectorAll('.mrow').forEach(r => {
+    const id = +r.dataset.id; const L = pending.find(x => x.id === id) || layers.find(x => x.id === id);
+    r.querySelector('select').onchange = (e) => { L.cat = e.target.value; };
+    r.querySelector('button').onclick = () => {
+      closeLayer(L);
+      pending = pending.filter(x => x !== L); layers = layers.filter(x => x !== L);
+      if (!layers.length && !pending.length) ORIGIN = null;
+      idb.del('file:' + L.file);
+      renderManager();
+    };
+  });
+  $('mgrOk').textContent = pending.length ? (pending.length > 1 ? 'Modelle hinzufügen' : 'Modell hinzufügen') : 'Übernehmen';
+}
+$('mgrOk').onclick = async () => {
+  for (const l of pending){ if (l.cat === 'hls') sysOn.hzg = sysOn.lue = sysOn.san = sysOn.hls = true; else sysOn[l.cat] = true; }
+  layers.push(...pending); pending = [];
+  $('mgr').classList.remove('show');
+  saveDraft();
+  await rebuild();
+};
+$('mgrCancel').onclick = () => {
+  for (const l of pending) closeLayer(l); pending = [];
+  if (mgrSnapshot) for (const [l, c] of mgrSnapshot) l.cat = c;
+  $('mgr').classList.remove('show');
+};
+$('mgrAdd').onclick = () => fileInput.click();
+$('mgrSample').onclick = async () => { $('mgr').classList.remove('show'); PROJ = { version: 1, models: [], mapping: {}, overrides: {}, editor: PROJ.editor }; await idb.clear(); await loadSample(); saveDraft(); };
+$('modelsBtn').onclick = () => openManager(false);
+
+/* ---------- Laden: Projektordner, Entwurf oder Beispiel ---------- */
+const SAMPLE = [['arc', 'Projekt_ARC.ifc', './models/arc.js'], ['tra', 'Projekt_TWP.ifc', './models/twp.js'], ['hls', 'Projekt_HLS.ifc', './models/hls.js'], ['elt', 'Projekt_ELT.ifc', './models/elt.js']];
+function resetLayers(){ for (const l of [...layers, ...pending]) closeLayer(l); layers = []; pending = []; ORIGIN = null; }
+async function loadSample(){
+  showLoader('Beispielprojekt wird geladen…', '');
+  await nextFrame();
+  try {
+    resetLayers();
+    for (const [cat, fileName, path] of SAMPLE){
+      const mod = await import(path);
+      const bytes = new TextEncoder().encode(mod.default);
+      const raw = await parseIFC(bytes, fileName);
+      layers.push({ id: ++layerSeq, cat, raw, fileName, bytes, file: 'models/' + fileName });
+    }
+    PROJ.models = layers.map(l => ({ file: l.file, name: l.fileName, cat: l.cat }));
+    await rebuild();
+  } catch (e){ console.error(e); showError('Kein Projekt gefunden. ' + (e.message || '')); }
+}
+async function loadProject(p, getBytes){
+  showLoader('Projekt wird geladen…', '');
+  await nextFrame();
+  resetLayers();
+  PROJ = { version: 1, models: [], mapping: {}, overrides: {}, editor: { enabled: true }, ...p };
+  for (const m of PROJ.models || []){
+    const bytes = await getBytes(m);
+    if (!bytes) continue;
+    const raw = await parseIFC(bytes, m.name || m.file);
+    layers.push({ id: ++layerSeq, cat: m.cat || 'arc', raw, fileName: m.name || m.file, bytes, file: m.file, saved: true });
+  }
+  if (!layers.length) return loadSample();
+  await rebuild();
+}
+async function fetchJSON(url){ try { const r = await fetch(url, { cache: 'no-store' }); if (!r.ok) return null; return await r.json(); } catch(e){ return null; } }
+async function fetchBytes(url){ try { const r = await fetch(url, { cache: 'no-store' }); if (!r.ok) return null; return new Uint8Array(await r.arrayBuffer()); } catch(e){ return null; } }
+
+/* ---------- Modus: Bauherr (Betrachter) oder Bearbeiter ---------- */
+let MODE = 'watcher', SERVER = null;
+const wantsEditor = () => /bearbeiten\.html$/i.test(location.pathname) || location.hash === '#bearbeiten';
+async function sha256(s){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+function passwordGate(hash){
+  return new Promise((resolve) => {
+    try { if (sessionStorage.getItem('ifc-studio-pw') === hash) return resolve(true); } catch(e){}
+    $('pwDlg').classList.add('show'); setTimeout(() => $('pwIn').focus(), 50);
+    const go = async () => {
+      if (await sha256($('pwIn').value) === hash){ try { sessionStorage.setItem('ifc-studio-pw', hash); } catch(e){} $('pwDlg').classList.remove('show'); resolve(true); }
+      else { $('pwErr').hidden = false; $('pwIn').select(); }
+    };
+    $('pwOk').onclick = go; $('pwIn').onkeydown = (e) => { if (e.key === 'Enter') go(); };
+    $('pwCancel').onclick = () => { $('pwDlg').classList.remove('show'); resolve(false); };
+  });
+}
+function applyMode(){
+  document.body.classList.toggle('editor', MODE === 'editor');
+  document.body.classList.toggle('preview', MODE === 'editor' && !EDIT);
+  $('previewToggle').classList.toggle('on', !EDIT);
+  if (!model) return;
+  fillOverview();
+  if (view.mode === 'storey') fillStoreyPanel();
+  if (view.room) showRoomDetail(view.room); else if (view.elem) showElemDetail(view.elem);
+  buildRoomLabels(); markRoom();
+}
+$('previewToggle').onclick = () => { EDIT = !EDIT; applyMode(); };
+$('discardBtn').onclick = async () => {
+  if (!$('discardBtn').dataset.armed){ $('discardBtn').dataset.armed = '1'; $('discardBtn').textContent = 'Wirklich verwerfen?'; setTimeout(() => { delete $('discardBtn').dataset.armed; $('discardBtn').textContent = 'Entwurf verwerfen'; }, 3000); return; }
+  await idb.clear(); $('expDlg').classList.remove('show');
+  if (SERVER) await loadProject(SERVER, (m) => fetchBytes('projekt/' + m.file)); else { PROJ = { version: 1, models: [], mapping: {}, overrides: {}, editor: { enabled: true } }; await loadSample(); }
+};
+
+/* ---------- Export: fertiges Paket für den eigenen Webspace ---------- */
+const SITE_FILES = ['index.html', 'three.module.js', 'three.core.js', 'RoomEnvironment.js', 'web-ifc-api.js', 'web-ifc.wasm', 'fflate.js'];
+$('exportBtn').onclick = () => { $('expPw').value = ''; $('expErr').hidden = true; $('expDlg').classList.add('show'); };
+$('expCancel').onclick = () => $('expDlg').classList.remove('show');
+async function saveFile(data, filename){
+  try {
+    if (window.claude && window.claude.use){
+      const dl = await Promise.race([window.claude.use('downloads'), new Promise(r => setTimeout(() => r(null), 4000))]);
+      if (dl){ await dl.save({ filename, data }); return; }
+    }
+  } catch(e){ console.warn(e); }
+  const url = URL.createObjectURL(new Blob([data], { type: 'application/zip' }));
+  const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+$('expGo').onclick = async () => {
+  const withEditor = $('expEditor').checked, pw = $('expPw').value;
+  $('expGo').disabled = true; $('expGo').textContent = 'Paket wird erstellt…';
+  try {
+    const files = {};
+    for (const f of SITE_FILES){
+      const b = await fetchBytes(f);
+      if (!b) throw new Error(`Datei „${f}“ konnte nicht gelesen werden.`);
+      files[f] = b;
+    }
+    if (withEditor) files['bearbeiten.html'] = files['index.html'];
+    const proj = JSON.parse(JSON.stringify(PROJ));
+    proj.models = layers.map(l => ({ file: l.file, name: l.fileName, cat: l.cat }));
+    proj.editor = { enabled: withEditor, pw: withEditor ? (pw ? await sha256(pw) : (PROJ.editor && PROJ.editor.pw) || null) : null };
+    proj.exported = new Date().toISOString();
+    files['projekt/projekt.json'] = fflate.strToU8(JSON.stringify(proj, null, 1));
+    for (const l of layers) files['projekt/' + l.file] = l.bytes;
+    files['LIESMICH.txt'] = fflate.strToU8(
+`Projektseite – so geht's online
+================================
+1. Diese Zip-Datei entpacken.
+2. Den gesamten Inhalt auf deinen Webspace hochladen
+   (z. B. Ordner auf app.netlify.com/drop ziehen oder per FTP).
+3. Bauherr-Link:   https://deine-adresse/
+${withEditor ? '   Bearbeiten:     https://deine-adresse/bearbeiten.html' + (proj.editor.pw ? '  (mit Passwort)' : '') : '   (Bearbeiter-Zugang ist in diesem Paket nicht enthalten.)'}
+
+Änderungen später: bearbeiten.html öffnen, ändern, erneut exportieren
+und den Ordner "projekt" auf dem Webspace ersetzen.
+
+Hinweis: Die Seite muss über eine Web-Adresse laufen (nicht per Doppelklick).
+`);
+    const zip = fflate.zipSync(files, { level: 6 });
+    const slug = (projectFields().name.value || 'projekt').toLowerCase().replace(/[äöüß]/g, c => ({ ä: 'ae', ö: 'oe', ü: 'ue', ß: 'ss' }[c])).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    await saveFile(zip, `${slug || 'projekt'}-webseite.zip`);
+    if (pw && withEditor){ PROJ.editor = proj.editor; saveDraft(); }
+    $('expDlg').classList.remove('show');
+  } catch (e){ console.error(e); $('expErr').textContent = e.message || String(e); $('expErr').hidden = false; }
+  $('expGo').disabled = false; $('expGo').textContent = 'Paket herunterladen';
+};
+
+const fileInput = $('file');
+$('uploadBtn').onclick = () => fileInput.click();
+fileInput.onchange = async () => { const fs = [...fileInput.files]; fileInput.value = ''; await addFiles(fs); };
+const drop = $('drop'); let dragN = 0;
+addEventListener('dragenter', e => { if (MODE !== 'editor') return; e.preventDefault(); dragN++; drop.classList.add('show'); });
+addEventListener('dragleave', e => { dragN = Math.max(0, dragN - 1); if (!dragN) drop.classList.remove('show'); });
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', async e => { e.preventDefault(); dragN = 0; drop.classList.remove('show'); await addFiles([...e.dataTransfer.files].filter(f => /\.ifc$/i.test(f.name))); });
+const tg = $('furnToggle');
+const toggleFurn = () => { furnOn = !furnOn; tg.classList.toggle('on', furnOn); tg.setAttribute('aria-checked', furnOn); };
+tg.onclick = toggleFurn; tg.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); toggleFurn(); } };
+
+async function boot(){
+  SERVER = await fetchJSON('projekt/projekt.json');
+  if (wantsEditor() && !(SERVER && SERVER.editor && SERVER.editor.enabled === false)){
+    if (SERVER && SERVER.editor && SERVER.editor.pw){ if (await passwordGate(SERVER.editor.pw)) MODE = 'editor'; }
+    else MODE = 'editor';
+  }
+  EDIT = MODE === 'editor';
+  applyMode();
+  if (MODE === 'editor'){
+    const draft = await idb.get('proj');
+    if (draft && draft.models && draft.models.length){ setDraftState('Entwurf geladen'); return loadProject(draft, (m) => idb.get('file:' + m.file)); }
+  }
+  if (SERVER) return loadProject(SERVER, (m) => fetchBytes('projekt/' + m.file));
+  return loadSample();
+}
+
+resize();
+requestAnimationFrame(frame);
+window.__app = { toScreen: (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(activeCam); return [(v.x * .5 + .5) * innerWidth, (-v.y * .5 + .5) * innerHeight]; }, elemOBB,
+  get model(){ return model; }, get layers(){ return layers; }, get PROJ(){ return PROJ; }, get MODE(){ return MODE; }, view, sysOn, openStorey, showOverview, selectRoom, selectElem, setPlan, addFiles, ELEMS: () => ELEMS };
+boot();
+</script>
+</body>
+</html>
