@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IFC Scroll Studio</title>
 <link rel="icon" href="data:,">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#f2f2f0">
+<link rel="stylesheet" href="fonts.css">
 <style>
   :root{
     --ink:#f4efe7; --muted:#b4ada3; --line:rgba(255,255,255,.13);
@@ -174,6 +174,127 @@
   .chk{display:flex;gap:9px;align-items:center;font-size:13.5px;margin-top:10px;color:var(--ink)}
   .chk input{accent-color:var(--accent);width:16px;height:16px}
   .err{color:#ff9a7a;font-size:13px;margin-top:10px}
+  /* ===== Designs ===== */
+  body[data-theme]{--surface:rgba(14,15,21,.78);--surface2:#14161e;--btn:rgba(255,255,255,.06);--btnh:rgba(255,255,255,.12);--chip:rgba(17,18,25,.6);
+    --on-accent:#1b120a;--lbl:#fff;--lbls:0 1px 6px rgba(0,0,0,.85);--hdr:linear-gradient(#0c0f18d0,#0c0f1800);--ov:rgba(8,10,16,.72);--r:14px;--rp:999px;--rc:22px;
+    --font-ui:Manrope,system-ui,sans-serif;--font-display:"Instrument Serif",Georgia,serif;--dimstroke:rgba(10,12,18,.85);background:var(--bg,#0c0f18)}
+  body[data-theme] *{font-family:var(--font-ui)}
+  body[data-theme] h1,body[data-theme] h2,body[data-theme] .brand,body[data-theme] .fact b,body[data-theme] .floor .lv{font-family:var(--font-display)}
+  body[data-theme] header{background:var(--hdr)}
+  body[data-theme] #panel{border-radius:var(--rc)}
+  body[data-theme] .btn,body[data-theme] .toggle,body[data-theme] .lchip,body[data-theme] .seg,body[data-theme] .seg button,body[data-theme] .edbadge{border-radius:var(--rp)}
+  body[data-theme] .facts,body[data-theme] .floor,body[data-theme] .rooms li,body[data-theme] .list li,body[data-theme] select,body[data-theme] .pen,
+  body[data-theme] .dlg input,body[data-theme] .dlg textarea,body[data-theme] textarea.note,body[data-theme] .tag,body[data-theme] .sugg,body[data-theme] .gallery img{border-radius:var(--r)}
+  body[data-theme] .dlg .box,body[data-theme] #mgr .box,body[data-theme] #sunPanel{border-radius:var(--rc)}
+  body[data-theme] .btn{background:var(--btn)} body[data-theme] .btn:hover{background:var(--btnh)}
+  body[data-theme] .btn.primary{background:var(--accent);color:var(--on-accent)} body[data-theme] .btn.primary:hover{filter:brightness(1.06)}
+  body[data-theme] .seg button.on,body[data-theme] .edbadge,body[data-theme] .mrow.new .fn::before{background:var(--accent);color:var(--on-accent)}
+  body[data-theme] .toggle{background:var(--btn)}
+  body[data-theme] .toggle.on .sw{background:var(--accent)}
+  body[data-theme] .fact{background:var(--surface)}
+  body[data-theme] .lchip{background:var(--chip)}
+  body[data-theme] #compass,body[data-theme] .sunbtn{background:var(--chip)}
+  body[data-theme] .dlg .box,body[data-theme] #mgr .box,body[data-theme] .mbtns{background:var(--surface2)}
+  body[data-theme] select{background-color:var(--btn)} body[data-theme] select option{background:var(--surface2);color:var(--ink)}
+  body[data-theme] .overlay{background:var(--ov)}
+  body[data-theme] .lbl{color:var(--lbl);text-shadow:var(--lbls)}
+  body[data-theme] .lbl small{color:var(--lbl);opacity:.85}
+  body[data-theme] .lbl.storey::before{background:var(--lbl)}
+  body[data-theme] #dims text{fill:var(--lbl);stroke:var(--dimstroke)}
+  body[data-theme] .floor .lv{color:var(--accent)}
+  body[data-theme] .addr{color:var(--ink)}
+
+  /* Schweiz: weiß, schwarz, rot, keine Rundungen */
+  body[data-theme=schweiz]{--bg:#f2f2f0;--ink:#111;--muted:#5c5c5c;--line:rgba(0,0,0,.14);--card:rgba(255,255,255,.9);--accent:#e3001b;--accent2:#e3001b;--on-accent:#fff;
+    --surface:#fff;--surface2:#fff;--btn:#fff;--btnh:#f0f0f0;--chip:rgba(255,255,255,.92);--lbl:#111;--lbls:0 0 3px #fff,0 0 6px #fff;--dimstroke:#fff;
+    --hdr:linear-gradient(rgba(242,242,240,.95),rgba(242,242,240,0));--ov:rgba(242,242,240,.82);--r:0;--rp:0;--rc:0;--font-ui:Inter,system-ui,sans-serif;--font-display:Inter,system-ui,sans-serif}
+  body[data-theme=schweiz] h1{font-weight:700;letter-spacing:-.03em;font-size:40px;line-height:1}
+  body[data-theme=schweiz] h2{font-weight:700;letter-spacing:-.02em;font-size:32px}
+  body[data-theme=schweiz] .fact b{font-weight:700;letter-spacing:-.02em;font-size:24px}
+  body[data-theme=schweiz] .brand{font-weight:700;letter-spacing:-.02em}
+  body[data-theme=schweiz] .brand i{font-style:normal;color:var(--accent)}
+  body[data-theme=schweiz] .eyebrow,body[data-theme=schweiz] .typechip{color:var(--ink)}
+  body[data-theme=schweiz] .eyebrow::before{content:"";display:inline-block;width:8px;height:8px;background:var(--accent);margin-right:8px;vertical-align:0}
+  body[data-theme=schweiz] #panel{backdrop-filter:none;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+
+  /* Atelier: Papier, Serifen, Terrakotta */
+  body[data-theme=atelier]{--bg:#efe7dc;--ink:#2b2420;--muted:#7a6d62;--line:rgba(60,40,20,.14);--card:rgba(250,246,240,.9);--accent:#b4532a;--accent2:#b4532a;--on-accent:#fff;
+    --surface:#fbf8f3;--surface2:#faf6f0;--btn:rgba(255,255,255,.7);--btnh:#fff;--chip:rgba(250,246,240,.9);--lbl:#2b2420;--lbls:0 0 3px #faf6f0,0 0 8px #faf6f0;--dimstroke:#faf6f0;
+    --hdr:linear-gradient(rgba(239,231,220,.95),rgba(239,231,220,0));--ov:rgba(239,231,220,.82);--r:6px;--rp:6px;--rc:10px;--font-ui:"DM Sans",system-ui,sans-serif;--font-display:Fraunces,Georgia,serif}
+  body[data-theme=atelier] h1{font-weight:400;font-size:40px;letter-spacing:-.01em}
+  body[data-theme=atelier] h2{font-weight:400}
+  body[data-theme=atelier] .fact b{font-weight:400}
+  body[data-theme=atelier] #panel{box-shadow:0 20px 60px -20px rgba(80,50,20,.25)}
+
+  /* Beton: dunkel, technisch */
+  body[data-theme=beton]{--bg:#111213;--ink:#ececea;--muted:#8d8f93;--line:rgba(255,255,255,.12);--card:rgba(22,23,25,.9);--accent:#d4ff3f;--accent2:#d4ff3f;--on-accent:#111;
+    --surface:#1a1b1d;--surface2:#18191b;--btn:#1f2023;--btnh:#2a2b2f;--chip:rgba(24,25,27,.9);--r:2px;--rp:2px;--rc:4px;
+    --hdr:linear-gradient(rgba(17,18,19,.95),rgba(17,18,19,0));--font-ui:"Space Grotesk",system-ui,sans-serif;--font-display:"Space Grotesk",system-ui,sans-serif}
+  body[data-theme=beton] h1{font-weight:700;letter-spacing:-.03em;text-transform:uppercase;font-size:36px}
+  body[data-theme=beton] h2{font-weight:600;letter-spacing:-.02em}
+  body[data-theme=beton] .eyebrow,body[data-theme=beton] .fact span,body[data-theme=beton] h3,body[data-theme=beton] .typechip,body[data-theme=beton] .small,body[data-theme=beton] .lbl small{font-family:"JetBrains Mono",monospace}
+  body[data-theme=beton] .fact b{font-weight:600}
+
+  /* Nordisch: hell, salbei, freundlich */
+  body[data-theme=nordisch]{--bg:#e8eee9;--ink:#1f2a24;--muted:#617068;--line:rgba(30,50,40,.13);--card:rgba(250,252,250,.9);--accent:#3f7d5c;--accent2:#3f7d5c;--on-accent:#fff;
+    --surface:#fff;--surface2:#f8faf8;--btn:rgba(255,255,255,.8);--btnh:#fff;--chip:rgba(255,255,255,.9);--lbl:#1f2a24;--lbls:0 0 3px #fff,0 0 8px #fff;--dimstroke:#fff;
+    --hdr:linear-gradient(rgba(232,238,233,.95),rgba(232,238,233,0));--ov:rgba(232,238,233,.82);--r:14px;--rp:999px;--rc:24px;--font-ui:"DM Sans",system-ui,sans-serif;--font-display:"DM Sans",system-ui,sans-serif}
+  body[data-theme=nordisch] h1{font-weight:700;letter-spacing:-.02em;font-size:38px}
+  body[data-theme=nordisch] h2{font-weight:700;letter-spacing:-.02em}
+  body[data-theme=nordisch] .fact b{font-weight:700;font-size:24px}
+  body[data-theme=nordisch] #panel{box-shadow:0 18px 50px -24px rgba(30,60,40,.35)}
+
+  /* Abend: bisheriger Look */
+  body[data-theme=abend]{--bg:#0c0f18}
+
+  /* ===== Neue Bedienelemente ===== */
+  .sunbtn{position:fixed;z-index:6;right:clamp(14px,2.4vw,28px);bottom:86px;width:54px;height:54px;border-radius:50%;border:1px solid var(--line);
+    display:grid;place-items:center;font-size:22px;cursor:pointer;color:var(--ink);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .sunbtn.on{background:var(--accent)!important;color:var(--on-accent)}
+  #sunPanel{position:fixed;z-index:11;left:calc(var(--panelW) + 60px);right:96px;bottom:22px;max-width:620px;margin-left:auto;display:none;
+    background:var(--card);border:1px solid var(--line);padding:14px 18px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:var(--ink)}
+  #sunPanel.show{display:block}
+  #sunPanel .row{display:flex;align-items:center;gap:12px;margin:6px 0}
+  #sunPanel .row b{min-width:110px;font-size:14px}
+  #sunPanel input[type=range]{flex:1;accent-color:var(--accent)}
+  #sunPanel .quick{display:flex;gap:6px;flex-wrap:wrap}
+  #sunPanel .quick .btn{padding:5px 10px;font-size:12px}
+  #sunInfo{font-size:13px;color:var(--ink);margin-top:4px} #sunLoc{font-size:11.5px;color:var(--muted)}
+  #sunGeo{display:none;gap:8px;margin-top:8px} body.editor:not(.preview) #sunGeo{display:flex}
+  #sunGeo input{width:110px;background:var(--btn);color:var(--ink);border:1px solid var(--line);padding:6px 8px;font-size:13px}
+  textarea.note{width:100%;min-height:70px;resize:vertical;background:var(--btn);color:var(--ink);border:1px solid var(--line);padding:10px 12px;font-size:14px}
+  .notehint{margin-top:4px}
+  #notesBtn b{font-weight:700;color:var(--accent)}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+  .gallery figure{margin:0;position:relative}
+  .gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;cursor:zoom-in;background:var(--btn)}
+  .gallery figcaption{font-size:11.5px;color:var(--muted);margin-top:4px}
+  .gallery .pen{position:absolute;top:6px;right:6px;margin:0;background:var(--surface2)}
+  .addimg{display:grid;place-items:center;aspect-ratio:4/3;border:1px dashed var(--line);color:var(--accent);font-size:13px;cursor:pointer}
+  #lightbox{cursor:zoom-out} #lightbox img{max-width:92vw;max-height:86vh;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+  .ovgal{margin-top:16px}
+  .contact{margin-top:14px;font-size:13.5px;color:var(--muted)} .contact a{color:var(--accent)}
+  /* Designauswahl */
+  .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+  .tcard{border:2px solid var(--line);padding:0;cursor:pointer;text-align:left;background:none;color:var(--ink);overflow:hidden}
+  .tcard.on{border-color:var(--accent)}
+  .tcard .sw3{height:64px;display:flex}
+  .tcard .sw3 i{flex:1}
+  .tcard div{padding:8px 10px} .tcard b{display:block;font-size:14px} .tcard span{font-size:11.5px;color:var(--muted)}
+  /* IFC-Fenster */
+  .modbtn b{margin-left:6px;font-size:11px;background:var(--accent);color:var(--on-accent);padding:1px 6px;border-radius:9px}
+  .dropzone{border:2px dashed var(--line);padding:18px;text-align:center;color:var(--muted);font-size:13.5px;margin-top:14px;cursor:pointer;transition:all .2s}
+  .dropzone.hot,.dropzone:hover{border-color:var(--accent);color:var(--ink)}
+  .mrow .acts{display:flex;gap:6px}
+  .mrow{grid-template-columns:1fr 190px auto!important}
+  .diff{border:1px solid var(--line);padding:12px 14px;margin-top:12px;font-size:13.5px;background:var(--btn)}
+  .diff b{color:var(--accent)} .diff ul{margin:6px 0 0 18px;padding:0} .diff li{margin:2px 0;color:var(--muted)}
+  @media (max-width:820px){
+    #sunPanel{left:10px;right:10px;bottom:calc(46vh + 10px);max-width:none}
+    body .brand{display:none} header{overflow-x:auto;scrollbar-width:none} header > *{flex:none} #realToggle span:last-child{font-size:12.5px}
+    .sunbtn{top:154px;bottom:auto;right:12px;width:44px;height:44px;font-size:18px}
+    .mrow{grid-template-columns:1fr auto!important} .mrow select{grid-column:1/-1}
+  }
   @media (max-width:820px){
     #layerbar{top:58px;left:0;right:0;max-width:none;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding:0 14px 6px;scrollbar-width:none}
     #compass{top:104px;bottom:auto;right:12px;width:44px;height:44px}
@@ -194,16 +315,29 @@
 <div id="layerbar"></div>
 <div id="compass" title="Norden"><svg width="34" height="34" viewBox="-17 -17 34 34" id="compassRose"><path d="M0 -13 L5 3 L0 0 L-5 3 Z" fill="#f0a86a"/><path d="M0 13 L5 3 L0 0 L-5 3 Z" fill="rgba(255,255,255,.35)"/><text x="0" y="-5.5" text-anchor="middle" font-size="0" fill="#fff">N</text></svg></div>
 
+<button class="sunbtn" id="sunBtn" title="Sonnenverlauf" aria-label="Sonnenverlauf">☀</button>
+<div id="sunPanel">
+  <div class="row" style="justify-content:space-between"><b style="font-size:15px">Sonnenverlauf</b><span class="quick"><button class="btn" data-sunday="80">21. März</button><button class="btn" data-sunday="172">21. Juni</button><button class="btn" data-sunday="266">23. Sept.</button><button class="btn" data-sunday="355">21. Dez.</button><button class="btn icon" id="sunClose" aria-label="Schließen">×</button></span></div>
+  <div class="row"><b id="sunDate">21. Juni</b><input type="range" id="sunDay" min="1" max="365" step="1" aria-label="Datum"></div>
+  <div class="row"><b id="sunClock">12:00 Uhr</b><input type="range" id="sunTime" min="240" max="1380" step="5" aria-label="Uhrzeit"><button class="btn icon" id="sunPlay" aria-label="Abspielen">▶</button></div>
+  <div id="sunInfo"></div><div id="sunLoc"></div>
+  <div id="sunGeo"><input type="text" id="geoLat" placeholder="Breite, z. B. 52,52" aria-label="Breitengrad"><input type="text" id="geoLon" placeholder="Länge, z. B. 13,40" aria-label="Längengrad"><button class="btn" id="geoSave">Standort speichern</button></div>
+</div>
 <header>
   <div class="brand">IFC <i>Scroll</i><span class="lbl-long"> Studio</span></div>
   <div class="toggle on" id="furnToggle" role="switch" aria-checked="true" tabindex="0">
     <span class="sw"></span><span><span class="lbl-long">Beispiel-</span>Möbel</span>
   </div>
+  <div class="toggle" id="realToggle" role="switch" aria-checked="false" tabindex="0" title="Grob (geometrisch) oder realistisch">
+    <span class="sw"></span><span>Realistisch</span>
+  </div>
+  <button class="btn" id="notesBtn" title="Meine Notizen">Notizen<b></b></button>
   <span class="edbadge ed-only">Bearbeiter</span>
   <span id="draftState" class="ed-only"></span>
   <span style="flex:1"></span>
   <div class="toggle ed-only" id="previewToggle" role="switch" tabindex="0" title="So sieht es der Bauherr"><span class="sw"></span><span>Bauherr-<span class="lbl-long">Vorschau</span><span class="lbl-short">Sicht</span></span></div>
-  <button class="btn hdr-models ed-only" id="modelsBtn"><span class="lbl-long">Fachmodelle</span><span class="lbl-short">Modelle</span></button>
+  <button class="btn ed-only" id="designBtn" title="Design wählen">Design</button>
+  <button class="btn ed-only modbtn" id="modelsBtn" title="Alle IFC-Modelle anzeigen und austauschen">IFC<b id="modCount">0</b></button>
   <button class="btn ed-only" id="uploadBtn">+ IFC</button>
   <button class="btn primary ed-only" id="exportBtn">Exportieren</button>
   <input type="file" id="file" accept=".ifc" multiple hidden>
@@ -218,6 +352,8 @@
     <div class="addr" id="ovAddr" hidden></div>
     <div class="facts" id="ovFacts"></div>
     <div id="ovFactsAdd"></div>
+    <div id="ovGallery" class="ovgal"></div>
+    <div id="ovContact" class="contact"></div>
     <div class="floorsec"><h3>Geschoss wählen</h3>
     <div class="floors" id="ovFloors"></div></div>
     <div class="hint">↻ Ziehen zum Drehen · Zoomen mit Mausrad oder zwei Fingern · Geschoss im Modell antippen</div>
@@ -256,15 +392,31 @@
   <h2 id="mgrTitle" style="font-size:34px">Modelle verwalten</h2>
   <p class="small" id="mgrHint">Jede IFC bekommt eine Kategorie. Alle Modelle werden passgenau übereinandergelegt und lassen sich einzeln ein- und ausschalten.</p>
   <div id="mgrList"></div>
+  <div id="mgrDiff"></div>
+  <div class="dropzone" id="mgrDrop">IFC-Dateien hierher ziehen <span class="lbl-long">(z. B. vom Desktop)</span> oder <u>hier tippen</u></div>
+  <input type="file" id="replaceFile" accept=".ifc" hidden>
   <div class="mbtns">
     <button class="btn" id="mgrSample">Beispielprojekt laden</button>
-    <button class="btn" id="mgrAdd">+ IFC hinzufügen</button>
     <span style="flex:1"></span>
     <button class="btn" id="mgrCancel">Abbrechen</button>
     <button class="btn primary" id="mgrOk">Übernehmen</button>
   </div>
 </div></div>
 
+<div class="overlay dlg" id="notesDlg"><div class="box">
+  <div class="eyebrow">Meine Notizen</div><h2 style="font-size:32px">Notizen</h2>
+  <p class="small">Deine Notizen bleiben auf diesem Gerät. Schick sie dem Planer per E-Mail oder kopiere sie.</p>
+  <ul class="list" id="notesList" style="margin-top:10px"></ul>
+  <div class="mbtns"><button class="btn" id="notesClose">Schließen</button><span style="flex:1"></span><button class="btn" id="notesCopy">Alle kopieren</button><a class="btn primary" id="notesMail" href="#" style="text-decoration:none">Per E-Mail senden <span id="notesMailAddr" style="font-weight:500"></span></a></div>
+</div></div>
+<div class="overlay dlg" id="designDlg"><div class="box" style="max-width:720px">
+  <div class="eyebrow">Design</div><h2 style="font-size:32px">Aussehen der Projektseite</h2>
+  <p class="small">Gilt für die Bauherr-Ansicht. Wird mit dem Projekt gespeichert.</p>
+  <div class="themes" id="themeList"></div>
+  <label class="chk"><input type="checkbox" id="realDefault"> Bauherr sieht beim Öffnen die Ansicht „Realistisch“</label>
+  <div class="mbtns"><span style="flex:1"></span><button class="btn primary" id="designClose">Fertig</button></div>
+</div></div>
+<div class="overlay" id="lightbox"><img id="lbImg" alt=""></div>
 <div class="overlay dlg" id="fieldDlg"><div class="box">
   <div class="eyebrow" id="fdCtx">Feld</div>
   <h2 id="fdTitle" style="font-size:32px">Feld bearbeiten</h2>
@@ -303,6 +455,7 @@ import * as THREE from 'three';
 import * as fflate from './fflate.js';
 import { RoomEnvironment } from './RoomEnvironment.js';
 import * as WebIFC from './web-ifc-api.js';
+
 
 /* ------------------------------------------------------------------ *
  *  Renderer & Szene                                                   *
@@ -446,7 +599,6 @@ function classify(str){
 }
 const TYPE_PROPS = ['raumtyp','roomtype','room type','raumart','raumnutzung','nutzung','nutzungsart','occupancytype','usage','category','reference'];
 
-
 /* ------------------------------------------------------------------ *
  *  Fachmodelle: Kategorien & Systeme                                  *
  * ------------------------------------------------------------------ */
@@ -536,7 +688,11 @@ async function parseIFC(bytes, fileName){
         if (val(p.Name)) name = val(p.Name); sub = val(p.LongName) || ''; desc = val(p.Description) || ''; } catch(e){}
   try { const b = line(ids(WebIFC.IFCBUILDING)[0]); attr['IfcBuilding.Name'] = val(b.Name) || ''; attr['IfcBuilding.LongName'] = val(b.LongName) || ''; attr['IfcBuilding.Description'] = val(b.Description) || '';
         if (val(b.BuildingAddress)) attr['Adresse Gebäude'] = addrStr(val(b.BuildingAddress)); } catch(e){}
-  try { const s0 = line(ids(WebIFC.IFCSITE)[0]); attr['IfcSite.Name'] = val(s0.Name) || ''; attr['IfcSite.LongName'] = val(s0.LongName) || '';
+  let geo = null;
+  try { const s0 = line(ids(WebIFC.IFCSITE)[0]);
+        const dms = (a) => { if (!a || !a.length) return null; const v = a.map(val).map(Number); const sg = v[0] < 0 || v[1] < 0 ? -1 : 1; return sg * (Math.abs(v[0]) + Math.abs(v[1] || 0) / 60 + Math.abs(v[2] || 0) / 3600 + Math.abs(v[3] || 0) / 3.6e9); };
+        const la = dms(s0.RefLatitude), lo = dms(s0.RefLongitude); if (la != null && lo != null && (la || lo)) geo = { lat: la, lon: lo };
+        attr['IfcSite.Name'] = val(s0.Name) || ''; attr['IfcSite.LongName'] = val(s0.LongName) || '';
         if (val(s0.SiteAddress)) attr['Adresse Grundstück'] = addrStr(val(s0.SiteAddress)); } catch(e){}
   try { const a = ids(WebIFC.IFCPOSTALADDRESS)[0]; if (a) attr['Adresse (erste in Datei)'] = addrStr(a); } catch(e){}
   address = attr['Adresse Grundstück'] || attr['Adresse Gebäude'] || attr['Adresse (erste in Datei)'] || '';
@@ -672,7 +828,7 @@ async function parseIFC(bytes, fileName){
     });
   } catch(e){ console.warn('Räume nicht lesbar', e); }
 
-  return { modelID: m, fileName, name, sub, desc, address, attr, north, storeys, elements, spaces, stats,
+  return { modelID: m, fileName, name, sub, desc, address, attr, geo, north, storeys, elements, spaces, stats,
            line, typeName, propsOf, materialName, groupOf };
 }
 
@@ -702,7 +858,7 @@ function buildModel(){
   const S = (P.storeys.length ? P.storeys.map(s => s.name) : ['Gebäude']).map((name, i) => ({
     name, i, group: new THREE.Group(), sysGroups: {}, mats: [], arcMats: [], solid: [],
     plane: new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e6), techPlane: new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e6),
-    floorYs: [], minY: Infinity, maxY: -Infinity, bbox: new THREE.Box3(), spaces: [], furn: new THREE.Group(), tiles: new THREE.Group(), elems: []
+    floorYs: [], minY: Infinity, maxY: -Infinity, bbox: new THREE.Box3(), spaces: [], furn: new THREE.Group(), tiles: new THREE.Group(), floors: new THREE.Group(), elems: []
   }));
   // Geschosse der anderen Modelle per Name zuordnen
   const stMap = new Map();
@@ -743,7 +899,7 @@ function buildModel(){
           const c = new THREE.Color(SYS[sys].color); color = [c.r, c.g, c.b, 1];
         }
         const key = `${si}|${l.id}|${sys}|${cat}|${color.map(v => Math.round(v * 20)).join(',')}`;
-        if (!buckets.has(key)) buckets.set(key, { si, sys, cat, color, srgb: sys === 'arc' || isSite || el.tn === 'IFCSANITARYTERMINAL' || cat === 'glass', buf: new Buf(), ranges: [] });
+        if (!buckets.has(key)) buckets.set(key, { tn: el.tn, si, sys, cat, color, srgb: sys === 'arc' || isSite || el.tn === 'IFCSANITARYTERMINAL' || cat === 'glass', buf: new Buf(), ranges: [] });
         const B = buckets.get(key), off = B.buf.count, i0 = B.buf.i.length;
         B.buf.p.push(...part.buf.p); B.buf.n.push(...part.buf.n);
         for (const ix of part.buf.i) B.buf.i.push(ix + off);
@@ -765,10 +921,17 @@ function buildModel(){
       mat.userData.glass = true;
     } else if (b.si < 0){
       mat = new THREE.MeshStandardMaterial({ color: col.clone().multiplyScalar(.55), roughness: 1 });
+      mat.userData.baseColor = mat.color.clone(); addBoxUV(g);
     } else if (tech){
       mat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.45, metalness: 0.1, emissive: col, emissiveIntensity: 0.18 });
     } else {
       mat = pocheMaterial({ color: col, roughness: 0.82, metalness: 0.0 });
+      const lum = 0.3 * b.color[0] + 0.59 * b.color[1] + 0.11 * b.color[2];
+      mat.userData.realTex = /^IFCWALL|^IFCCOLUMN|^IFCPLATE|^IFCMEMBER/.test(b.tn) ? (b.sys === 'tra' ? 'concrete' : 'plaster')
+        : /^IFC(SLAB|FOOTING|BEAM)/.test(b.tn) ? (lum < 0.4 ? 'gravel' : 'concrete') : /^IFCROOF/.test(b.tn) ? 'gravel'
+        : /^IFCDOOR/.test(b.tn) && b.color[0] > b.color[2] + 0.12 ? 'wood' : /^IFCSTAIR/.test(b.tn) ? 'concrete' : null;
+      mat.userData.baseRough = 0.82; mat.userData.ifcColor = col.clone();
+      if (mat.userData.realTex) addBoxUV(g);
     }
     const mesh = new THREE.Mesh(g, mat);
     mesh.castShadow = b.cat !== 'glass'; mesh.receiveShadow = true;
@@ -834,6 +997,7 @@ function buildModel(){
       if (!sp.kind) continue;
       const hasSan = sp.items.some(E => /SANITARYTERMINAL/.test(E.tn));
       if (hasSan && (sp.kind === 'bad' || sp.kind === 'wc')) continue;
+      if (sp.items.some(E => /^IFC(FURNITURE|FURNISHINGELEMENT|SYSTEMFURNITUREELEMENT)/.test(E.tn))){ sp.realFurniture = true; continue; }
       for (const pc of furnish(sp.kind, sp.L, sp.S, sp.name)){
         if (!fits(pc, sp.L, sp.S)) continue;
         const kk = st.i + '|' + pc.c;
@@ -849,10 +1013,13 @@ function buildModel(){
   for (const { st, c, buf } of furnBufs.values()){
     const mat = new THREE.MeshStandardMaterial({ color: c, roughness: c === PAL.steel ? .35 : .75, metalness: c === PAL.steel ? .6 : 0 });
     mat.clippingPlanes = [st.plane]; mat.clipShadows = true; st.mats.push(mat); st.arcMats.push(mat);
-    const mesh = new THREE.Mesh(buf.geometry(), mat); mesh.castShadow = true; mesh.receiveShadow = true;
+    mat.userData.realTex = [PAL.wood, PAL.woodDark, PAL.pot].includes(c) ? 'wood' : [PAL.fabric, PAL.fabricWarm, PAL.bedding, PAL.rug, PAL.blue].includes(c) ? 'fabric' : null;
+    mat.userData.baseRough = mat.roughness; mat.userData.ifcColor = mat.color.clone(); mat.userData.furn = true;
+    const geoF = buf.geometry(); if (mat.userData.realTex) addBoxUV(geoF);
+    const mesh = new THREE.Mesh(geoF, mat); mesh.castShadow = true; mesh.receiveShadow = true;
     mesh.userData = { si: st.i, furniture: true }; st.furn.add(mesh);
   }
-  for (const st of S){ st.group.add(st.furn, st.tiles); scene.add(st.group); }
+  for (const st of S){ st.floors.visible = false; st.group.add(st.furn, st.tiles, st.floors); scene.add(st.group); }
   scene.add(site);
 
   const size = bboxAll.getSize(new THREE.Vector3());
@@ -862,7 +1029,7 @@ function buildModel(){
   const n3 = P.north ? new THREE.Vector3(P.north[0], 0, P.north[1]).normalize() : new THREE.Vector3(0, 0, -1);
   const present = new Set(ELEMS.map(E => E.sys));
   model = {
-    name: P.name, sub: P.sub, desc: P.desc, address: P.address, attr: P.attr,
+    name: P.name, sub: P.sub, desc: P.desc, address: P.address, attr: P.attr, geo: P.geo,
     counts: { windows: uniq(/^IFCWINDOW/), doors: uniq(/^IFCDOOR/) }, S, site, bbox: bboxAll, center, size,
     gap: Math.max(1.2, avgH * 0.85), spaceCount, north: n3, present,
     focus: defaultFocus(S), height: bboxAll.max.y - Math.min(...S.map(s => s.floorY)),
@@ -988,6 +1155,30 @@ function elemFacts(E){
 function rawProps(E){ return elemInfo(E).props.map(p => [`${p.pset} · ${p.name}`, String(p.value)]); }
 function elemTitle(E){ const info = elemInfo(E); const t = typeDE(E, info); return { type: t, title: info.name && info.name.length < 48 ? info.name : t }; }
 
+// Echte Bodenbeläge für „Realistisch“: aus dem Feld „Boden“ (IFC oder Bearbeiter)
+function buildFloors(){
+  if (!model) return;
+  for (const st of model.S){
+    for (const o of [...st.floors.children]){ st.floors.remove(o); o.geometry.dispose(); }
+    for (const m of st.floorMats || []){ st.mats.splice(st.mats.indexOf(m), 1); st.arcMats.splice(st.arcMats.indexOf(m), 1); m.dispose(); }
+    st.floorMats = [];
+    const mats = {};
+    for (const sp of st.spaces){
+      const txt = roomFields(sp).rows.find(r => r.key === 'boden');
+      const kind = floorKind(txt && txt.value) || (sp.kind === 'bad' || sp.kind === 'wc' || sp.kind === 'kueche' ? 'tile' : sp.kind === 'terrasse' ? 'deck' : sp.kind === 'abstell' ? 'concrete' : 'wood');
+      if (!mats[kind]){
+        const m = new THREE.MeshStandardMaterial({ color: '#ffffff', map: TEXTURES[kind](), roughness: kind === 'wood' ? 0.5 : kind === 'tile' ? 0.3 : 0.85, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1 });
+        m.clippingPlanes = [st.plane]; m.clipShadows = true; mats[kind] = m; st.mats.push(m); st.arcMats.push(m); st.floorMats.push(m);
+      }
+      const g = sp.buf.geometry(); const pos = g.attributes.position;
+      for (let k = 0; k < pos.count; k++) pos.setY(k, sp.minY + 0.012);
+      addBoxUV(g);
+      const mesh = new THREE.Mesh(g, mats[kind]); mesh.receiveShadow = true; mesh.userData = { si: st.i, space: null, floorOf: sp };
+      st.floors.add(mesh);
+    }
+  }
+}
+
 /* ------------------------------------------------------------------ *
  *  Projektdaten (projekt.json) & Feld-System                          *
  *  Wert = manuell (Bearbeiter) › gewählter IFC-Parameter › Automatik   *
@@ -1049,6 +1240,7 @@ function projectFields(){
     name: field(P, 'name', 'Projektname', { value: nm[1], src: nm[0] }),
     sub: field(P, 'sub', 'Beschreibung', { value: sub[1], src: sub[0] }),
     address: field(P, 'address', 'Adresse', { value: adr[1], src: adr[0] }),
+    kontakt: field(P, 'kontakt', 'Kontakt (E-Mail für Notizen)', { value: '', src: 'manuell eintragen' }),
   };
 }
 function projectFacts(){
@@ -1201,12 +1393,13 @@ function openFieldDlg(f, rerender){
   };
   function finish(){
     for (const k of Object.keys(PROJ.overrides)) if (!Object.keys(PROJ.overrides[k]).length || (Object.keys(PROJ.overrides[k]).length === 1 && PROJ.overrides[k].custom && !PROJ.overrides[k].custom.length)) delete PROJ.overrides[k];
-    d.classList.remove('show'); saveDraft(); rerender && rerender();
+    d.classList.remove('show'); saveDraft(); if (model) buildFloors(); rerender && rerender();
   }
   d.classList.add('show');
   setTimeout(() => (f.newCustom ? $('fdLabel') : $('fdValue')).focus(), 50);
 }
 
+// Raum: orientiertes Rechteck aus den Deckflächen, Fläche, Seite für Möbel
 function analyseSpace(sp, center){
   const P = sp.buf.p, N = sp.buf.n, I = sp.buf.i;
   if (!I.length) return null;
@@ -1379,7 +1572,6 @@ function setupEnvironment(){
   sky.scale.setScalar(R * 100);
 }
 
-
 /* ------------------------------------------------------------------ *
  *  Ansicht: Zustand & Kamera                                          *
  * ------------------------------------------------------------------ */
@@ -1525,6 +1717,8 @@ function fillOverview(){
     b.onclick = () => openStorey(i); b.onmouseenter = () => setHover(i); b.onmouseleave = () => setHover(-1);
     fl.appendChild(b);
   }
+  const ovg = $('ovGallery'); ovg.innerHTML = galleryBlock(projectEnt()); bindGallery(ovg, rr);
+  const kt = PF.kontakt; $('ovContact').innerHTML = (EDIT || visible(kt)) ? `Fragen oder Wünsche? ${kt.value ? `<a href="mailto:${esc(kt.value)}">${esc(kt.value)}</a>` : (EDIT ? '<i>Kontakt-E-Mail eintragen</i>' : '')}${pen(kt)}` : '';
   $('ovModelsSec').hidden = !EDIT;
   if (EDIT){
     $('ovModels').innerHTML = layers.map(l => `<li><span>${esc(l.fileName)}</span><span>${CATS[l.cat].label}</span></li>`).join('') +
@@ -1593,9 +1787,11 @@ function showRoomDetail(sp){
   const groups = groupItems(sp.items.filter(E => !/^IFC(WINDOW|DOOR|WALL|SLAB|ROOF|RAILING|COLUMN|BEAM|FOOTING|COVERING)/.test(E.tn)));
   if (groups.length) html += `<h3>Technik im Raum</h3><ul class="list">${groups.map(([lab, els]) => `<li data-ei="${els[0].ei}"><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;background:${(SYS[els[0].sys] || SYS.oth).color}"></i>${esc(lab)}</span><span>${els.length > 1 ? els.length + '×' : '✓'}</span></li>`).join('')}</ul>`;
   if (EDIT) html += `<p class="small" style="margin-top:16px">${k ? 'Raumtyp aus ' + esc(sp.source) + '.' : 'Kein Raumtyp im Modell – deshalb keine Beispielmöbel.'} Stift = Wert ändern, Parameter wählen oder ausblenden.</p>`;
-  else html += `<p class="small" style="margin-top:16px">Möbel sind Beispiele zur Orientierung.</p>`;
+  else html += `<p class="small" style="margin-top:16px">${sp.realFurniture ? 'Möblierung aus dem Planungsmodell.' : 'Möbel sind Beispiele zur Orientierung.'}</p>`;
+  html += galleryBlock(roomEnt(sp)) + noteBlock(roomEnt(sp));
   $('dtBody').innerHTML = html; bindItemClicks($('dtBody'));
-  bindPens($('pvDetail'), () => { showRoomDetail(sp); buildRoomLabels(); });
+  const rr = () => { showRoomDetail(sp); buildRoomLabels(); };
+  bindPens($('pvDetail'), rr); bindGallery($('dtBody'), rr); bindNotes($('dtBody'));
   showPanel('pvDetail', true);
 }
 function showElemDetail(E){
@@ -1607,8 +1803,8 @@ function showElemDetail(E){
   const raw = rawProps(E);
   $('dtBody').innerHTML = `<h3>Kurzinfo</h3>${kvOf(F.rows)}${addBtn(elemEnt(E))}` +
     (EDIT && raw.length ? `<details><summary>Alle Angaben aus der IFC (${raw.length})</summary>${kvHTML(raw)}</details>` : '') +
-    `<p class="small" style="margin-top:14px">${EDIT ? 'Stift = Wert ändern, anderen IFC-Parameter wählen oder für den Bauherrn ausblenden.' : 'Maße aus dem 3D-Modell.'}</p>`;
-  bindPens($('pvDetail'), () => showElemDetail(E));
+    `<p class="small" style="margin-top:14px">${EDIT ? 'Stift = Wert ändern, anderen IFC-Parameter wählen oder für den Bauherrn ausblenden.' : 'Maße aus dem 3D-Modell.'}</p>` + noteBlock(elemEnt(E));
+  bindPens($('pvDetail'), () => showElemDetail(E)); bindNotes($('dtBody'));
   showPanel('pvDetail', true);
 }
 /* ------------------------------------------------------------------ *
@@ -1735,6 +1931,7 @@ function pick(e){
     if (mat.opacity !== undefined && mat.opacity < 0.05) continue;
     const ud = h.object.userData;
     if (ud.space) return { room: ud.space };
+    if (ud.floorOf){ if (view.mode === 'overview') return { storey: ud.si }; if (ud.si === view.focus) return { room: ud.floorOf }; continue; }
     let si = ud.si; if (si == null){ let p = h.object; while (p && p.userData.si == null) p = p.parent; si = p ? p.userData.si : null; }
     if (view.mode === 'overview') return { storey: si };
     if (ud.furniture){ const t = ray.intersectObjects(model.S[view.focus].tiles.children, false)[0]; if (t) return { room: t.object.userData.space }; continue; }
@@ -1840,7 +2037,8 @@ function frame(now){
   sky.position.copy(camera.position);
   // Sonne im Grundriss steil von oben (kurze Schatten)
   const R = model.R, c = model.center;
-  sun.position.set(c.x - R * 1.6 * (1 - planCur * .8), c.y + R * (1.25 + planCur * 2), c.z + R * 1.3 * (1 - planCur * .8));
+  tickSun(dt);
+  if (!SUN.on) sun.position.set(c.x - R * 1.6 * (1 - planCur * .8), c.y + R * (1.25 + planCur * 2), c.z + R * 1.3 * (1 - planCur * .8));
 
   const { S, gap } = model;
   const storeyMode = view.mode === 'storey';
@@ -1870,8 +2068,8 @@ function frame(now){
     let anyTile = false;
     for (const t of st.tiles.children){
       const sp = t.userData.space;
-      const base = 0.22 + planCur * 0.18;
-      const tgt = storeyMode && i === view.focus && ghostCur < 0.6 ? (view.room ? (view.room === sp ? 0.62 : 0.08) : base) : 0;
+      const base = REAL ? planCur * 0.12 : 0.22 + planCur * 0.18;
+      const tgt = storeyMode && i === view.focus && ghostCur < 0.6 ? (view.room ? (view.room === sp ? (REAL ? 0.4 : 0.62) : (REAL ? 0 : 0.08)) : base) : 0;
       t.material.opacity += (tgt - t.material.opacity) * k;
       t.visible = t.material.opacity > 0.004; anyTile ||= t.visible;
     }
@@ -1977,6 +2175,9 @@ async function rebuild(){
     view.focus = model.focus; view.plan = false; updateSeg();
     overviewCam(false);
     cur.az = cam.az - 0.9; cur.el = 0.12; cur.dist = cam.dist * 1.8; cur.target.copy(cam.target);
+    buildFloors(); applyTheme((PROJ.design && PROJ.design.theme) || THEME); applyReal();
+    if (SUN.on) fillSunPanel();
+    $('modCount').textContent = layers.length; updateNotesBtn();
     fillOverview(); buildStoreyLabels(); buildLayerBar(); showOverview();
     document.title = (projectFields().name.value || 'Projekt') + (MODE === 'editor' ? ' · Bearbeiten' : '');
     loader.classList.remove('show');
@@ -1997,36 +2198,88 @@ async function addFiles(files){
     openManager(true);
   } catch (e){ console.error(e); showError(e.message || String(e)); }
 }
-let mgrSnapshot = null;
+let mgrSnapshot = null, replaceTarget = null, replacePending = null;
+const fmtBytes = (n) => n > 1048576 ? fmt(n / 1048576, 1) + ' MB' : fmt(Math.max(1, n / 1024)) + ' KB';
 function openManager(fromUpload = false){
   mgrSnapshot = layers.map(l => [l, l.cat]);
-  $('mgrTitle').textContent = fromUpload ? 'Kategorie wählen' : 'Fachmodelle';
+  replacePending = null; $('mgrDiff').innerHTML = '';
+  $('mgrTitle').textContent = fromUpload ? 'Kategorie wählen' : 'IFC-Modelle';
   $('mgrHint').textContent = fromUpload
     ? 'Zu welchem Gewerk gehört die neue Datei? Die Seite schlägt eine Kategorie vor – bitte kurz prüfen.'
-    : 'Jede IFC hat eine Kategorie. Alle Modelle werden passgenau übereinandergelegt; der Bauherr kann sie oben rechts ein- und ausschalten, sieht aber keine Dateien.';
+    : 'Alle Modelle des Projekts. Kategorie ändern, Modell durch eine neue Version ersetzen oder entfernen. Der Bauherr sieht keine Dateien, nur die Ebenen-Schalter.';
   renderManager(); $('mgr').classList.add('show');
 }
 function renderManager(){
   const opts = (sel) => Object.entries(CATS).map(([k, c]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${c.label}</option>`).join('');
+  const info = (l) => `${l.raw.elements.length} Bauteile${l.raw.spaces.length ? ' · ' + l.raw.spaces.length + ' Räume' : ''} · ${fmtBytes(l.bytes ? l.bytes.length : 0)}`;
   const row = (l, isNew) => `<div class="mrow${isNew ? ' new' : ''}" data-id="${l.id}"><div><div class="fn">${esc(l.fileName)}</div>
-      <div class="why">${isNew ? 'Vorschlag ' + esc(l.why) : `${l.raw.elements.length} Bauteile${l.raw.spaces.length ? ' · ' + l.raw.spaces.length + ' Räume' : ''}`}</div></div>
-      <select aria-label="Kategorie">${opts(l.cat)}</select><button class="btn icon" title="Entfernen" aria-label="Entfernen">×</button></div>`;
+      <div class="why">${isNew ? 'Vorschlag ' + esc(l.why) : info(l)}</div></div>
+      <select aria-label="Kategorie">${opts(l.cat)}</select>
+      <div class="acts">${isNew ? '' : '<button class="btn" data-act="replace" title="Neue Version dieser IFC laden">Ersetzen</button>'}<button class="btn icon" data-act="del" title="Entfernen" aria-label="Entfernen">×</button></div></div>`;
   $('mgrList').innerHTML = pending.map(l => row(l, true)).join('') + layers.map(l => row(l, false)).join('') ||
     '<p class="small" style="padding:14px 0;border-top:1px solid var(--line)">Noch keine Modelle geladen.</p>';
   $('mgrList').querySelectorAll('.mrow').forEach(r => {
     const id = +r.dataset.id; const L = pending.find(x => x.id === id) || layers.find(x => x.id === id);
     r.querySelector('select').onchange = (e) => { L.cat = e.target.value; };
-    r.querySelector('button').onclick = () => {
+    r.querySelector('[data-act=del]').onclick = () => {
       closeLayer(L);
       pending = pending.filter(x => x !== L); layers = layers.filter(x => x !== L);
       if (!layers.length && !pending.length) ORIGIN = null;
       idb.del('file:' + L.file);
       renderManager();
     };
+    const rb = r.querySelector('[data-act=replace]');
+    if (rb) rb.onclick = () => { replaceTarget = L; $('replaceFile').click(); };
   });
-  $('mgrOk').textContent = pending.length ? (pending.length > 1 ? 'Modelle hinzufügen' : 'Modell hinzufügen') : 'Übernehmen';
+  $('mgrOk').textContent = replacePending ? 'Neue Version übernehmen' : pending.length ? (pending.length > 1 ? 'Modelle hinzufügen' : 'Modell hinzufügen') : 'Übernehmen';
+  $('modCount').textContent = layers.length;
 }
+// Unterschiede zwischen alter und neuer Version (über GlobalId)
+function gidMap(raw){
+  const m = new Map();
+  for (const el of raw.elements){ try { const g = val(raw.line(el.id).GlobalId); if (g) m.set(g, el); } catch(e){} }
+  for (const sp of raw.spaces) if (sp.gid) m.set(sp.gid, sp);
+  return m;
+}
+function diffModels(oldRaw, newRaw){
+  const A = gidMap(oldRaw), B = gidMap(newRaw);
+  let added = 0, removed = 0, moved = 0; const addedRooms = [], removedRooms = [];
+  const r2 = (bb) => (bb || []).map(v => Math.round(v * 50)).join(',');
+  for (const [g, e] of B) if (!A.has(g)){ added++; if (e.buf && e.name) addedRooms.push(e.name); }
+  const renamed = [];
+  for (const [g, e] of A){ if (!B.has(g)){ removed++; if (e.buf && e.name) removedRooms.push(e.name); } else if (e.bb && r2(e.bb) !== r2(B.get(g).bb)) moved++;
+    else if (e.buf && e.name !== B.get(g).name) renamed.push(`${e.name} → ${B.get(g).name}`); }
+  const lost = Object.keys(PROJ.overrides).filter(g => A.has(g) && !B.has(g)).length;
+  return { added, removed, moved, renamed, addedRooms, removedRooms, lost, same: B.size - added };
+}
+$('replaceFile').onchange = async () => {
+  const f = $('replaceFile').files[0]; $('replaceFile').value = '';
+  if (!f || !replaceTarget) return;
+  $('mgrDiff').innerHTML = '<div class="diff">Neue Version wird gelesen…</div>';
+  await nextFrame();
+  try {
+    const bytes = new Uint8Array(await f.arrayBuffer());
+    const raw = await parseIFC(bytes, f.name);
+    const d = diffModels(replaceTarget.raw, raw);
+    replacePending = { target: replaceTarget, raw, bytes, fileName: f.name };
+    const li = [];
+    if (d.added) li.push(`${d.added} neue Bauteile/Räume${d.addedRooms.length ? ' (u. a. ' + d.addedRooms.slice(0, 4).map(esc).join(', ') + ')' : ''}`);
+    if (d.removed) li.push(`${d.removed} entfernt${d.removedRooms.length ? ' (u. a. ' + d.removedRooms.slice(0, 4).map(esc).join(', ') + ')' : ''}`);
+    if (d.moved) li.push(`${d.moved} verändert (Lage oder Größe)`);
+    if (d.renamed.length) li.push(`${d.renamed.length} Räume umbenannt: ${d.renamed.slice(0, 4).map(esc).join(', ')}`);
+    li.push(`${d.same} unverändert übernommen`);
+    $('mgrDiff').innerHTML = `<div class="diff"><b>${esc(replaceTarget.fileName)}</b> → <b>${esc(f.name)}</b><ul>${li.map(x => `<li>${x}</li>`).join('')}</ul>` +
+      (d.lost ? `<p class="small" style="margin-top:8px">⚠ ${d.lost} deiner Anpassungen gehören zu Bauteilen, die es in der neuen Version nicht mehr gibt. Sie werden ausgeblendet, bleiben aber gespeichert.</p>` : `<p class="small" style="margin-top:8px">Alle deine Anpassungen bleiben erhalten.</p>`) + `</div>`;
+    renderManager();
+  } catch (e){ console.error(e); $('mgrDiff').innerHTML = `<div class="diff">Die Datei konnte nicht gelesen werden: ${esc(e.message || e)}</div>`; }
+};
 $('mgrOk').onclick = async () => {
+  if (replacePending){
+    const { target: L, raw, bytes, fileName } = replacePending;
+    closeLayer(L); idb.del('file:' + L.file);
+    L.raw = raw; L.bytes = bytes; L.fileName = fileName; L.file = uniqueFile(fileName); L.saved = false;
+    replacePending = null;
+  }
   for (const l of pending){ if (l.cat === 'hls') sysOn.hzg = sysOn.lue = sysOn.san = sysOn.hls = true; else sysOn[l.cat] = true; }
   layers.push(...pending); pending = [];
   $('mgr').classList.remove('show');
@@ -2035,12 +2288,38 @@ $('mgrOk').onclick = async () => {
 };
 $('mgrCancel').onclick = () => {
   for (const l of pending) closeLayer(l); pending = [];
+  if (replacePending){ try { ifcApi.CloseModel(replacePending.raw.modelID); } catch(e){} replacePending = null; }
   if (mgrSnapshot) for (const [l, c] of mgrSnapshot) l.cat = c;
   $('mgr').classList.remove('show');
 };
-$('mgrAdd').onclick = () => fileInput.click();
-$('mgrSample').onclick = async () => { $('mgr').classList.remove('show'); PROJ = { version: 1, models: [], mapping: {}, overrides: {}, editor: PROJ.editor }; await idb.clear(); await loadSample(); saveDraft(); };
+const mgrDrop = $('mgrDrop');
+mgrDrop.onclick = () => fileInput.click();
+mgrDrop.ondragover = (e) => { e.preventDefault(); mgrDrop.classList.add('hot'); };
+mgrDrop.ondragleave = () => mgrDrop.classList.remove('hot');
+mgrDrop.ondrop = async (e) => { e.preventDefault(); e.stopPropagation(); mgrDrop.classList.remove('hot'); dragN = 0; drop.classList.remove('show');
+  await addFiles([...e.dataTransfer.files].filter(f => /\.ifc$/i.test(f.name))); };
+$('mgrSample').onclick = async () => { $('mgr').classList.remove('show'); PROJ = { version: 1, id: PROJ.id, models: [], mapping: {}, overrides: {}, editor: PROJ.editor, design: PROJ.design }; await idb.clear(); await loadSample(); saveDraft(); };
 $('modelsBtn').onclick = () => openManager(false);
+
+/* ---------- Design-Auswahl ---------- */
+function renderThemes(){
+  $('themeList').innerHTML = Object.entries(THEMES).map(([k, T]) => `<button class="tcard${k === THEME ? ' on' : ''}" data-t="${k}">
+    <span class="sw3"><i style="background:${T.sky[2]}"></i><i style="background:${T.ground}"></i><i style="background:${T.sky[0]}"></i></span>
+    <div><b>${T.label}</b><span>${T.desc}</span></div></button>`).join('');
+  $('themeList').querySelectorAll('.tcard').forEach(b => b.onclick = () => { PROJ.design = { ...(PROJ.design || {}), theme: b.dataset.t }; applyTheme(b.dataset.t); applyReal(); renderThemes(); saveDraft(); });
+  $('realDefault').checked = !!(PROJ.design && PROJ.design.realistic);
+}
+$('designBtn').onclick = () => { renderThemes(); $('designDlg').classList.add('show'); };
+$('designClose').onclick = () => $('designDlg').classList.remove('show');
+$('realDefault').onchange = (e) => { PROJ.design = { ...(PROJ.design || {}), realistic: e.target.checked }; saveDraft(); };
+const rt = $('realToggle');
+const toggleReal = () => { REAL = !REAL; applyReal(); };
+rt.onclick = toggleReal; rt.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); toggleReal(); } };
+$('geoSave').onclick = () => {
+  const la = parseFloat($('geoLat').value.replace(',', '.')), lo = parseFloat($('geoLon').value.replace(',', '.'));
+  if (!isFinite(la) || !isFinite(lo)) return;
+  PROJ.geo = { ...(PROJ.geo || {}), lat: la, lon: lo }; saveDraft(); fillSunPanel();
+};
 
 /* ---------- Laden: Projektordner, Entwurf oder Beispiel ---------- */
 const SAMPLE = [['arc', 'Projekt_ARC.ifc', './models/arc.js'], ['tra', 'Projekt_TWP.ifc', './models/twp.js'], ['hls', 'Projekt_HLS.ifc', './models/hls.js'], ['elt', 'Projekt_ELT.ifc', './models/elt.js']];
@@ -2057,6 +2336,7 @@ async function loadSample(){
       layers.push({ id: ++layerSeq, cat, raw, fileName, bytes, file: 'models/' + fileName });
     }
     PROJ.models = layers.map(l => ({ file: l.file, name: l.fileName, cat: l.cat }));
+    PROJ.id ||= 'beispiel';
     await rebuild();
   } catch (e){ console.error(e); showError('Kein Projekt gefunden. ' + (e.message || '')); }
 }
@@ -2065,6 +2345,9 @@ async function loadProject(p, getBytes){
   await nextFrame();
   resetLayers();
   PROJ = { version: 1, models: [], mapping: {}, overrides: {}, editor: { enabled: true }, ...p };
+  PROJ.id ||= 'p' + Math.random().toString(36).slice(2, 10);
+  if (PROJ.design && PROJ.design.theme) applyTheme(PROJ.design.theme);
+  if (MODE !== 'editor' && PROJ.design) REAL = !!PROJ.design.realistic;
   for (const m of PROJ.models || []){
     const bytes = await getBytes(m);
     if (!bytes) continue;
@@ -2111,7 +2394,7 @@ $('discardBtn').onclick = async () => {
 };
 
 /* ---------- Export: fertiges Paket für den eigenen Webspace ---------- */
-const SITE_FILES = ['index.html', 'three.module.js', 'three.core.js', 'RoomEnvironment.js', 'web-ifc-api.js', 'web-ifc.wasm', 'fflate.js'];
+const SITE_FILES = ['index.html', 'three.module.js', 'three.core.js', 'RoomEnvironment.js', 'web-ifc-api.js', 'web-ifc.wasm', 'fflate.js', 'fonts.css'];
 $('exportBtn').onclick = () => { $('expPw').value = ''; $('expErr').hidden = true; $('expDlg').classList.add('show'); };
 $('expCancel').onclick = () => $('expDlg').classList.remove('show');
 async function saveFile(data, filename){
@@ -2142,6 +2425,10 @@ $('expGo').onclick = async () => {
     proj.exported = new Date().toISOString();
     files['projekt/projekt.json'] = fflate.strToU8(JSON.stringify(proj, null, 1));
     for (const l of layers) files['projekt/' + l.file] = l.bytes;
+    for (const list of Object.values(PROJ.media || {})) for (const m of list){
+      const b = MEDIA.get(m.file) || await idb.get('file:' + m.file) || await fetchBytes('projekt/' + m.file);
+      if (b) files['projekt/' + m.file] = b;
+    }
     files['LIESMICH.txt'] = fflate.strToU8(
 `Projektseite – so geht's online
 ================================
@@ -2184,6 +2471,8 @@ async function boot(){
     else MODE = 'editor';
   }
   EDIT = MODE === 'editor';
+  applyTheme((SERVER && SERVER.design && SERVER.design.theme) || 'schweiz');
+  REAL = !!(SERVER && SERVER.design && SERVER.design.realistic);
   applyMode();
   if (MODE === 'editor'){
     const draft = await idb.get('proj');
@@ -2193,10 +2482,323 @@ async function boot(){
   return loadSample();
 }
 
+/* ------------------------------------------------------------------ *
+ *  Designs                                                            *
+ * ------------------------------------------------------------------ */
+const THEMES = {
+  schweiz: { label: 'Schweiz', desc: 'Weiß, strenges Raster, ohne Rundungen', light: true,
+    sky: ['#e6e7e9', '#f1f1f0', '#fbfbfa', '#dcdcd9'], fog: '#efefed', ground: '#e2e2df', sun: ['#ffffff', 2.4], hemi: ['#ffffff', '#c9c9c4', 1.05], env: 0.45, exposure: 1.0, glow: 0.02 },
+  atelier: { label: 'Atelier', desc: 'Warm, Papier & Serifen, ruhig', light: true,
+    sky: ['#e9dfd2', '#f2ebe1', '#f8f3ec', '#dcd0bf'], fog: '#efe7dc', ground: '#d8ccba', sun: ['#ffe4c4', 2.6], hemi: ['#fff6ea', '#bfae96', 0.95], env: 0.4, exposure: 1.0, glow: 0.05 },
+  beton: { label: 'Beton', desc: 'Dunkel, technisch, kantig', light: false,
+    sky: ['#0f1011', '#18191b', '#2a2b2e', '#0b0b0c'], fog: '#1b1c1e', ground: '#19191a', sun: ['#f4f4f0', 2.3], hemi: ['#9aa0a8', '#2a2a2a', 0.7], env: 0.35, exposure: 1.05, glow: 0.06 },
+  nordisch: { label: 'Nordisch', desc: 'Hell, salbeigrün, freundlich', light: true,
+    sky: ['#c9dbe1', '#dfe9ea', '#eef3ef', '#d2dccd'], fog: '#e6ede8', ground: '#cbd6c5', sun: ['#fff3df', 2.6], hemi: ['#f4fbff', '#b5c2ae', 1.0], env: 0.45, exposure: 1.0, glow: 0.04 },
+  abend: { label: 'Abend', desc: 'Dunkel mit Abendhimmel (bisher)', light: false,
+    sky: ['#0b1430', '#3a4772', '#f0a067', '#151720'], fog: '#3b3442', ground: '#1c1f27', sun: ['#ffb37a', 3.0], hemi: ['#a9bcff', '#4b3a2e', 0.7], env: 0.35, exposure: 1.05, glow: 0.18 },
+};
+let THEME = 'schweiz';
+function applyTheme(name){
+  const changed = THEME !== name;
+  THEME = THEMES[name] ? name : 'schweiz';
+  const T = THEMES[THEME];
+  document.body.dataset.theme = THEME;
+  const u = sky.material.uniforms;
+  u.top.value.set(T.sky[0]); u.mid.value.set(T.sky[1]); u.hor.value.set(T.sky[2]); u.gnd.value.set(T.sky[3]);
+  scene.fog.color.set(T.fog); ground.material.color.set(T.ground);
+  sun.color.set(T.sun[0]); sun.intensity = T.sun[1];
+  hemi.color.set(T.hemi[0]); hemi.groundColor.set(T.hemi[1]); hemi.intensity = T.hemi[2];
+  scene.environmentIntensity = T.env * (REAL ? 1.6 : 1); renderer.toneMappingExposure = T.exposure;
+  if (model) for (const st of model.S) for (const m of st.mats) if (m.userData.glass) m.emissiveIntensity = T.glow;
+  const meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.content = T.light ? T.sky[2] : T.sky[0];
+  if (changed && model) applyReal();
+}
+
+/* ------------------------------------------------------------------ *
+ *  Realistisch: Materialien & Böden                                   *
+ * ------------------------------------------------------------------ */
+let REAL = false;
+const TEX = {};
+function rng(seed){ let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+function canvasTex(key, size, draw, repeatM){
+  if (TEX[key]) return TEX[key];
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const g = c.getContext('2d'); draw(g, size, rng(key.length * 977 + size));
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8; t.repeat.set(1 / repeatM, 1 / repeatM); t.userData.m = repeatM;
+  return TEX[key] = t;
+}
+function noise(g, n, r, a, light){ for (let i = 0; i < n; i++){ const x = r() * g.canvas.width, y = r() * g.canvas.height, s = 1 + r() * 2.5; g.fillStyle = light ? `rgba(255,255,255,${a * r()})` : `rgba(0,0,0,${a * r()})`; g.fillRect(x, y, s, s); } }
+const TEXTURES = {
+  wood: () => canvasTex('wood', 1024, (g, S, r) => {
+    const rows = 8, h = S / rows;
+    for (let i = 0; i < rows; i++){
+      let x = -r() * S;
+      while (x < S){
+        const w = S * (0.55 + r() * 0.6), base = 150 + r() * 30;
+        g.fillStyle = `rgb(${base + 40},${base + 6},${base - 38})`; g.fillRect(x, i * h, w, h - 2);
+        for (let k = 0; k < 26; k++){ g.strokeStyle = `rgba(90,55,25,${0.05 + r() * 0.08})`; g.lineWidth = 1 + r() * 2; const yy = i * h + r() * h; g.beginPath(); g.moveTo(x, yy); g.bezierCurveTo(x + w * .3, yy + (r() - .5) * 8, x + w * .7, yy + (r() - .5) * 8, x + w, yy); g.stroke(); }
+        g.fillStyle = 'rgba(60,35,15,.35)'; g.fillRect(x + w - 2, i * h, 2, h);
+        x += w;
+      }
+      g.fillStyle = 'rgba(50,30,15,.4)'; g.fillRect(0, i * h + h - 2, S, 2);
+    }
+  }, 2.4),
+  tile: () => canvasTex('tile', 512, (g, S, r) => {
+    const n = 2, s = S / n;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++){ const v = 214 + r() * 10; g.fillStyle = `rgb(${v},${v - 2},${v - 6})`; g.fillRect(i * s, j * s, s, s); }
+    noise(g, 5000, r, 0.05); noise(g, 3000, r, 0.06, true);
+    g.fillStyle = '#b7b2aa'; for (let i = 0; i <= n; i++){ g.fillRect(i * s - 2, 0, 4, S); g.fillRect(0, i * s - 2, S, 4); }
+  }, 1.2),
+  deck: () => canvasTex('deck', 512, (g, S, r) => {
+    const n = 6, h = S / n;
+    for (let i = 0; i < n; i++){ const v = 110 + r() * 20; g.fillStyle = `rgb(${v + 12},${v + 4},${v - 6})`; g.fillRect(0, i * h, S, h - 6);
+      for (let k = 0; k < 40; k++){ g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(0, i * h + r() * (h - 6), S, 1); } g.fillStyle = '#3b3835'; g.fillRect(0, i * h + h - 6, S, 6); }
+  }, 1.0),
+  carpet: () => canvasTex('carpet', 256, (g, S, r) => { g.fillStyle = '#b9b1a5'; g.fillRect(0, 0, S, S); noise(g, 9000, r, 0.12); noise(g, 6000, r, 0.1, true); }, 0.8),
+  plaster: () => canvasTex('plaster', 512, (g, S, r) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, S, S); noise(g, 14000, r, 0.035); noise(g, 8000, r, 0.04, true); }, 1.6),
+  render: () => canvasTex('render', 512, (g, S, r) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, S, S); noise(g, 22000, r, 0.07); noise(g, 9000, r, 0.06, true); }, 1.2),
+  concrete: () => canvasTex('concrete', 512, (g, S, r) => { g.fillStyle = '#d9d9d7'; g.fillRect(0, 0, S, S); for (let i = 0; i < 60; i++){ g.fillStyle = `rgba(${r() < .5 ? 0 : 255},${r() < .5 ? 0 : 255},${r() < .5 ? 0 : 255},.025)`; g.beginPath(); g.arc(r() * S, r() * S, 20 + r() * 90, 0, 7); g.fill(); } noise(g, 12000, r, 0.06); }, 2.0),
+  gravel: () => canvasTex('gravel', 512, (g, S, r) => { g.fillStyle = '#6d6d6b'; g.fillRect(0, 0, S, S); for (let i = 0; i < 9000; i++){ const v = 70 + r() * 90; g.fillStyle = `rgb(${v},${v},${v - 4})`; g.beginPath(); g.arc(r() * S, r() * S, 1 + r() * 3, 0, 7); g.fill(); } }, 1.0),
+  grass: () => canvasTex('grass', 512, (g, S, r) => { g.fillStyle = '#5f7a43'; g.fillRect(0, 0, S, S); for (let i = 0; i < 22000; i++){ const v = r(); g.fillStyle = `rgba(${30 + v * 60},${70 + v * 70},${20 + v * 30},.5)`; g.fillRect(r() * S, r() * S, 1, 2 + r() * 4); } }, 3.0),
+  fabric: () => canvasTex('fabric', 256, (g, S, r) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, S, S); for (let y = 0; y < S; y += 2){ g.fillStyle = `rgba(0,0,0,${0.03 + r() * 0.03})`; g.fillRect(0, y, S, 1); } for (let x = 0; x < S; x += 2){ g.fillStyle = `rgba(0,0,0,${0.02 + r() * 0.03})`; g.fillRect(x, 0, 1, S); } }, 0.4),
+};
+function floorKind(text){
+  const s = norm(text || '');
+  if (/parkett|holz|eiche|diele|wood|oak|vinyl/.test(s)) return 'wood';
+  if (/wpc|terrass|deck|bangkirai|lärche|laerche/.test(s)) return 'deck';
+  if (/fliese|feinstein|stein|tile|keramik|naturstein|marmor/.test(s)) return 'tile';
+  if (/teppich|carpet|velours/.test(s)) return 'carpet';
+  if (/estrich|beton|concrete|sichtestrich/.test(s)) return 'concrete';
+  return null;
+}
+// UV aus Weltkoordinaten (Würfelprojektion), 1 Einheit = 1 m
+function addBoxUV(geo){
+  const p = geo.attributes.position.array, n = geo.attributes.normal.array, uv = new Float32Array(p.length / 3 * 2);
+  for (let i = 0, j = 0; i < p.length; i += 3, j += 2){
+    const ax = Math.abs(n[i]), ay = Math.abs(n[i + 1]), az = Math.abs(n[i + 2]);
+    if (ay >= ax && ay >= az){ uv[j] = p[i]; uv[j + 1] = p[i + 2]; }
+    else if (ax >= az){ uv[j] = p[i + 2]; uv[j + 1] = p[i + 1]; }
+    else { uv[j] = p[i]; uv[j + 1] = p[i + 1]; }
+  }
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+}
+function texFor(mat){
+  const k = mat.userData.realTex; return k && TEXTURES[k] ? TEXTURES[k]() : null;
+}
+function applyReal(){
+  if (!model) return;
+  for (const st of model.S){
+    for (const m of st.mats){
+      if (m.userData.glass){ m.envMapIntensity = REAL ? 3.2 : 2.2; m.roughness = REAL ? 0.02 : 0.04; continue; }
+      if (m.userData.ifcColor){
+        // Grob = weißes Arbeitsmodell, Realistisch = Farben aus der IFC
+        const white = new THREE.Color(THEMES[THEME].light ? '#f4f3f0' : '#d9d7d2');
+        m.color.copy(REAL ? m.userData.ifcColor : m.userData.ifcColor.clone().lerp(white, m.userData.furn ? 0.7 : 0.88));
+      }
+      if (!m.userData.realTex) continue;
+      const t = REAL ? texFor(m) : null;
+      if (m.map !== t){ m.map = t; m.needsUpdate = true; }
+      m.roughness = REAL ? (m.userData.realTex === 'wood' ? 0.55 : m.userData.realTex === 'tile' ? 0.35 : 0.9) : (m.userData.baseRough ?? 0.82);
+    }
+    st.floors.visible = REAL;
+  }
+  model.site.traverse(o => { if (o.isMesh){ const t = REAL ? TEXTURES.grass() : null;
+    o.material.color.set(REAL ? '#ffffff' : (THEMES[THEME].light ? new THREE.Color(THEMES[THEME].ground).lerp(new THREE.Color('#ffffff'), 0.25) : (o.material.userData.baseColor || o.material.color)));
+    if (o.material.map !== t){ o.material.map = t; o.material.needsUpdate = true; } } });
+  ground.material.color.set(REAL ? (THEMES[THEME].light ? '#b9c2a8' : '#2a3022') : THEMES[THEME].ground);
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  sun.shadow.mapSize.set(REAL && !isMobile() ? 4096 : 2048, REAL && !isMobile() ? 4096 : 2048);
+  if (sun.shadow.map){ sun.shadow.map.dispose(); sun.shadow.map = null; }
+  sun.shadow.radius = REAL ? 3 : 1;
+  scene.environmentIntensity = THEMES[THEME].env * (REAL ? 1.6 : 1);
+  $('realToggle').classList.toggle('on', REAL); $('realToggle').setAttribute('aria-checked', REAL);
+  if (view.room) showRoomDetail(view.room);
+  fillOverview();
+}
+
+/* ------------------------------------------------------------------ *
+ *  Sonnenverlauf                                                      *
+ * ------------------------------------------------------------------ */
+const SUN = { on: false, day: 172, minutes: 12 * 60, play: false };
+function projLatLon(){
+  const lat = parseFloat(String(PROJ.geo?.lat ?? model?.geo?.lat ?? '').replace(',', '.'));
+  const lon = parseFloat(String(PROJ.geo?.lon ?? model?.geo?.lon ?? '').replace(',', '.'));
+  return isFinite(lat) && isFinite(lon) ? [lat, lon, true] : [51.16, 10.45, false];
+}
+function tzOffsetMin(utcMs, tz){
+  try {
+    const f = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const p = Object.fromEntries(f.formatToParts(new Date(utcMs)).map(x => [x.type, x.value]));
+    return (Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute) - utcMs) / 60000;
+  } catch(e){ return 60; }
+}
+function sunAt(day, minutes){
+  const [lat, lon] = projLatLon(), year = new Date().getFullYear();
+  const local = Date.UTC(year, 0, 1) + (day - 1) * 86400000 + minutes * 60000;
+  const utc = local - tzOffsetMin(local, PROJ.geo?.tz || 'Europe/Berlin') * 60000;
+  const rad = Math.PI / 180, d = (utc - Date.UTC(2000, 0, 1, 12)) / 86400000;
+  const g = (357.529 + 0.98560028 * d) * rad, q = 280.459 + 0.98564736 * d;
+  const L = (q + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * rad, e = (23.439 - 0.00000036 * d) * rad;
+  const RA = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)), dec = Math.asin(Math.sin(e) * Math.sin(L));
+  const GMST = ((18.697374558 + 24.06570982441908 * d) % 24 + 24) % 24, H = (GMST * 15 + lon) * rad - RA;
+  const alt = Math.asin(Math.sin(lat * rad) * Math.sin(dec) + Math.cos(lat * rad) * Math.cos(dec) * Math.cos(H));
+  const az = Math.atan2(-Math.sin(H), Math.tan(dec) * Math.cos(lat * rad) - Math.sin(lat * rad) * Math.cos(H));
+  return { alt, az: (az + 2 * Math.PI) % (2 * Math.PI) };
+}
+function sunTimes(day){
+  let rise = null, set = null, prev = sunAt(day, 0).alt;
+  for (let m = 5; m <= 1440; m += 5){ const a = sunAt(day, m).alt; const h0 = -0.0145; if (prev < h0 && a >= h0 && rise == null) rise = m; if (prev >= h0 && a < h0) set = m; prev = a; }
+  return { rise, set };
+}
+const hhmm = (m) => m == null ? '–' : `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(Math.round(m % 60)).padStart(2, '0')}`;
+const dayLabel = (day) => new Date(Date.UTC(2025, 0, day)).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+const SKY_DAY = ['#3d7cc9', '#8ab8e6', '#dcecf7', '#9aa59a'], SKY_GOLD = ['#2c3e6e', '#d58a5a', '#ffd19a', '#5a4a40'], SKY_NIGHT = ['#03050c', '#0b1226', '#1a2340', '#050608'];
+const mixHex = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t);
+function updateSun(){
+  if (!SUN.on || !model) return false;
+  const s = sunAt(SUN.day, SUN.minutes), n = model.north, e = new THREE.Vector3(-n.z, 0, n.x);
+  const dir = n.clone().multiplyScalar(Math.cos(s.az)).addScaledVector(e, Math.sin(s.az)).multiplyScalar(Math.cos(Math.max(s.alt, 0.02))).setY(Math.sin(Math.max(s.alt, 0.02)));
+  const R = model.R, c = model.center;
+  sun.position.copy(c).addScaledVector(dir, R * 3); sun.target.position.copy(c);
+  const altDeg = s.alt * 180 / Math.PI;
+  const day = THREE.MathUtils.smoothstep(altDeg, 2, 18), gold = 1 - Math.abs(THREE.MathUtils.clamp((altDeg - 4) / 10, -1, 1)), night = 1 - THREE.MathUtils.smoothstep(altDeg, -8, 1);
+  const u = sky.material.uniforms;
+  for (const [k, i] of [['top', 0], ['mid', 1], ['hor', 2], ['gnd', 3]]){
+    const col = mixHex(SKY_GOLD[i], SKY_DAY[i], day).lerp(new THREE.Color(SKY_NIGHT[i]), night);
+    u[k].value.copy(col);
+  }
+  scene.fog.color.copy(u.hor.value).lerp(u.gnd.value, 0.5);
+  sun.intensity = altDeg > 0 ? 3.2 * THREE.MathUtils.smoothstep(altDeg, 0, 12) : 0;
+  sun.color.copy(new THREE.Color('#ffb070').lerp(new THREE.Color('#fffaf0'), day));
+  hemi.intensity = 0.25 + 0.8 * (1 - night);
+  hemi.color.copy(u.mid.value);
+  for (const st of model.S) for (const m of st.mats) if (m.userData.glass) m.emissiveIntensity = 0.05 + night * 0.9;
+  return true;
+}
+function fillSunPanel(){
+  const [lat, lon, real] = projLatLon(), t = sunTimes(SUN.day);
+  $('sunDay').value = SUN.day; $('sunTime').value = SUN.minutes;
+  $('sunDate').textContent = dayLabel(SUN.day); $('sunClock').textContent = hhmm(SUN.minutes) + ' Uhr';
+  const s = sunAt(SUN.day, SUN.minutes);
+  $('sunInfo').textContent = `Aufgang ${hhmm(t.rise)} · Untergang ${hhmm(t.set)} · Sonne ${s.alt > 0 ? 'aus ' + DIRS[Math.round(s.az * 180 / Math.PI / 45) % 8] + ', ' + Math.round(s.alt * 180 / Math.PI) + '° hoch' : 'unter dem Horizont'}`;
+  $('sunLoc').textContent = real ? `Standort ${fmt(lat, 3)}° N, ${fmt(lon, 3)}° O` : 'Standort unbekannt – Mitte Deutschlands angenommen';
+}
+function setSun(on){
+  SUN.on = on; $('sunPanel').classList.toggle('show', on); $('sunBtn').classList.toggle('on', on);
+  if (on) fillSunPanel(); else { SUN.play = false; $('sunPlay').textContent = '▶'; applyTheme(THEME); }
+}
+$('sunBtn').onclick = () => setSun(!SUN.on);
+$('sunClose').onclick = () => setSun(false);
+$('sunDay').oninput = (e) => { SUN.day = +e.target.value; fillSunPanel(); };
+$('sunTime').oninput = (e) => { SUN.minutes = +e.target.value; fillSunPanel(); };
+$('sunPlay').onclick = () => { SUN.play = !SUN.play; $('sunPlay').textContent = SUN.play ? '❚❚' : '▶'; };
+document.querySelectorAll('[data-sunday]').forEach(b => b.onclick = () => { SUN.day = +b.dataset.sunday; fillSunPanel(); });
+function tickSun(dt){
+  if (!SUN.on) return;
+  if (SUN.play){ SUN.minutes += dt * 60; if (SUN.minutes > 22 * 60) SUN.minutes = 5 * 60; $('sunTime').value = SUN.minutes; $('sunClock').textContent = hhmm(SUN.minutes) + ' Uhr'; }
+  updateSun();
+}
+
+/* ------------------------------------------------------------------ *
+ *  Notizen des Bauherrn (bleiben auf seinem Gerät)                    *
+ * ------------------------------------------------------------------ */
+const notesKey = () => 'ifc-notes:' + (PROJ.id || 'projekt');
+function notesAll(){ try { return JSON.parse(localStorage.getItem(notesKey()) || '{}'); } catch(e){ return {}; } }
+function notesSave(all){ try { localStorage.setItem(notesKey(), JSON.stringify(all)); } catch(e){} updateNotesBtn(); }
+function noteBlock(ent){
+  const gid = entGid(ent), n = notesAll()[gid];
+  return `<h3>Meine Notizen</h3><textarea class="note" data-note="${esc(gid)}" data-title="${esc(entTitle(ent))}" placeholder="z. B. Steckdose neben dem Bett? Fenster größer?">${esc(n ? n.text : '')}</textarea>
+    <div class="small notehint">Wird nur auf diesem Gerät gespeichert. Über „Notizen“ oben kannst du alle an den Planer schicken.</div>`;
+}
+function bindNotes(root){
+  root.querySelectorAll('textarea[data-note]').forEach(t => {
+    let tm; t.oninput = () => { clearTimeout(tm); tm = setTimeout(() => {
+      const all = notesAll(), v = t.value.trim();
+      if (v) all[t.dataset.note] = { text: v, title: t.dataset.title, at: new Date().toISOString() }; else delete all[t.dataset.note];
+      notesSave(all);
+    }, 300); };
+  });
+}
+function updateNotesBtn(){ const n = Object.keys(notesAll()).length; $('notesBtn').querySelector('b').textContent = n ? ` ${n}` : ''; }
+function notesText(){
+  const all = notesAll(), name = projectFields().name.value;
+  return `Notizen zum Projekt „${name}“\n` + Object.values(all).map(n => `\n• ${n.title}\n  ${n.text.replace(/\n/g, '\n  ')}`).join('\n');
+}
+function openNotes(){
+  const all = notesAll(), list = Object.entries(all);
+  $('notesList').innerHTML = list.length ? list.map(([gid, n]) => `<li data-gid="${esc(gid)}"><span><b>${esc(n.title)}</b><br><span class="small">${esc(n.text)}</span></span><span>›</span></li>`).join('')
+    : '<li style="cursor:default"><span class="small">Noch keine Notizen. Tippe einen Raum oder ein Bauteil an und schreib unten bei „Meine Notizen“.</span></li>';
+  $('notesList').querySelectorAll('li[data-gid]').forEach(li => li.onclick = () => { $('notesDlg').classList.remove('show'); jumpTo(li.dataset.gid); });
+  const mail = (projectFields().kontakt || {}).value || '';
+  const href = `mailto:${encodeURIComponent(mail)}?subject=${encodeURIComponent('Notizen: ' + projectFields().name.value)}&body=${encodeURIComponent(notesText())}`;
+  $('notesMail').href = href; $('notesMail').hidden = !list.length; $('notesMailAddr').textContent = mail ? 'an ' + mail : '';
+  $('notesCopy').disabled = !list.length;
+  $('notesDlg').classList.add('show');
+}
+function jumpTo(gid){
+  for (const st of model.S) for (const sp of st.spaces) if (sp.gid === gid){ openStorey(st.i); selectRoom(sp); return; }
+  const E = ELEMS.find(E => elemInfo(E).gid === gid); if (E) selectElem(E);
+}
+$('notesBtn').onclick = openNotes;
+$('notesClose').onclick = () => $('notesDlg').classList.remove('show');
+$('notesCopy').onclick = async () => { try { await navigator.clipboard.writeText(notesText()); $('notesCopy').textContent = 'Kopiert ✓'; setTimeout(() => $('notesCopy').textContent = 'Alle kopieren', 1500); } catch(e){ $('notesCopy').textContent = 'Kopieren nicht erlaubt'; } };
+
+/* ------------------------------------------------------------------ *
+ *  Bilder & Renderings (vom Bearbeiter, sichtbar bei „Realistisch“)    *
+ * ------------------------------------------------------------------ */
+const MEDIA = new Map();      // file -> Uint8Array
+const MEDIA_URL = new Map();  // file -> blob-URL
+async function mediaUrl(file){
+  if (MEDIA_URL.has(file)) return MEDIA_URL.get(file);
+  let b = MEDIA.get(file);
+  if (!b) b = MODE === 'editor' ? await idb.get('file:' + file) : null;
+  if (!b) b = await fetchBytes('projekt/' + file);
+  if (!b) return '';
+  MEDIA.set(file, b);
+  const ext = file.split('.').pop().toLowerCase();
+  const url = URL.createObjectURL(new Blob([b], { type: ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg' }));
+  MEDIA_URL.set(file, url); return url;
+}
+function galleryBlock(ent){
+  const gid = entGid(ent), items = (PROJ.media || {})[gid] || [];
+  if (!items.length && !EDIT) return '';
+  if (!REAL && !EDIT) return '';
+  const id = 'g' + Math.random().toString(36).slice(2, 8);
+  setTimeout(async () => {
+    const el = document.getElementById(id); if (!el) return;
+    for (let i = 0; i < items.length; i++){ const im = el.querySelector(`img[data-i="${i}"]`); if (im) im.src = await mediaUrl(items[i].file); }
+  }, 0);
+  return `<h3>Renderings & Bilder${EDIT && !REAL ? ' <span class="small">(sichtbar für den Bauherrn bei „Realistisch“)</span>' : ''}</h3><div class="gallery" id="${id}">` +
+    items.map((m, i) => `<figure><img data-i="${i}" data-file="${esc(m.file)}" alt="${esc(m.caption || 'Bild')}">${m.caption ? `<figcaption>${esc(m.caption)}</figcaption>` : ''}${EDIT ? `<button class="pen" data-delimg="${i}" data-gid="${esc(gid)}" title="Bild entfernen">×</button>` : ''}</figure>`).join('') +
+    (EDIT ? `<label class="addimg">+ Bild<input type="file" accept="image/jpeg,image/png,image/webp" hidden data-addimg="${esc(gid)}"></label>` : '') + `</div>`;
+}
+function bindGallery(root, rerender){
+  root.querySelectorAll('.gallery img').forEach(im => im.onclick = () => { $('lbImg').src = im.src; $('lightbox').classList.add('show'); });
+  root.querySelectorAll('[data-delimg]').forEach(b => b.onclick = () => { const arr = PROJ.media[b.dataset.gid]; const [m] = arr.splice(+b.dataset.delimg, 1); if (!arr.length) delete PROJ.media[b.dataset.gid]; idb.del('file:' + m.file); saveDraft(); rerender(); });
+  root.querySelectorAll('[data-addimg]').forEach(inp => inp.onchange = async () => {
+    const f = inp.files[0]; if (!f) return;
+    const bytes = await shrinkImage(f);
+    const file = 'media/' + Date.now().toString(36) + '.jpg';
+    MEDIA.set(file, bytes); await idb.set('file:' + file, bytes);
+    PROJ.media ||= {}; (PROJ.media[inp.dataset.addimg] ||= []).push({ file, caption: f.name.replace(/\.[^.]+$/, '') });
+    saveDraft(); rerender();
+  });
+}
+async function shrinkImage(file){
+  const img = await createImageBitmap(file);
+  const s = Math.min(1, 2400 / Math.max(img.width, img.height));
+  const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.86));
+  return new Uint8Array(await blob.arrayBuffer());
+}
+$('lightbox').onclick = () => $('lightbox').classList.remove('show');
+
 resize();
 requestAnimationFrame(frame);
 window.__app = { toScreen: (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(activeCam); return [(v.x * .5 + .5) * innerWidth, (-v.y * .5 + .5) * innerHeight]; }, elemOBB,
-  get model(){ return model; }, get layers(){ return layers; }, get PROJ(){ return PROJ; }, get MODE(){ return MODE; }, view, sysOn, openStorey, showOverview, selectRoom, selectElem, setPlan, addFiles, ELEMS: () => ELEMS };
+  applyTheme, setReal: (v) => { REAL = v; applyReal(); }, setSun, SUN, get model(){ return model; }, get layers(){ return layers; }, get PROJ(){ return PROJ; }, get MODE(){ return MODE; }, view, sysOn, openStorey, showOverview, selectRoom, selectElem, setPlan, addFiles, ELEMS: () => ELEMS };
 boot();
 </script>
 </body>
