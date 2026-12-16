@@ -227,13 +227,19 @@
   body[data-theme=atelier] #panel{box-shadow:0 20px 60px -20px rgba(80,50,20,.25)}
 
   /* Beton: dunkel, technisch */
-  body[data-theme=beton]{--bg:#111213;--ink:#ececea;--muted:#8d8f93;--line:rgba(255,255,255,.12);--card:rgba(22,23,25,.9);--accent:#d4ff3f;--accent2:#d4ff3f;--on-accent:#111;
+  body[data-theme=beton]{--bg:#111213;--ink:#ececea;--muted:#8d8f93;--line:rgba(255,255,255,.12);--card:rgba(22,23,25,.9);--accent:#1f44b0;--accent2:#7b9cf5;--on-accent:#fff;--acc-t:#7b9cf5;
     --surface:#1a1b1d;--surface2:#18191b;--btn:#1f2023;--btnh:#2a2b2f;--chip:rgba(24,25,27,.9);--r:2px;--rp:2px;--rc:4px;
     --hdr:linear-gradient(rgba(17,18,19,.95),rgba(17,18,19,0));--font-ui:"Space Grotesk",system-ui,sans-serif;--font-display:"Space Grotesk",system-ui,sans-serif}
   body[data-theme=beton] h1{font-weight:700;letter-spacing:-.03em;text-transform:uppercase;font-size:36px}
   body[data-theme=beton] h2{font-weight:600;letter-spacing:-.02em}
   body[data-theme=beton] .eyebrow,body[data-theme=beton] .fact span,body[data-theme=beton] h3,body[data-theme=beton] .typechip,body[data-theme=beton] .small,body[data-theme=beton] .lbl small{font-family:"JetBrains Mono",monospace}
   body[data-theme=beton] .fact b{font-weight:600}
+  body[data-theme=beton] .eyebrow,body[data-theme=beton] .typechip,body[data-theme=beton] .floor .lv,body[data-theme=beton] .brand i,
+  body[data-theme=beton] #notesBtn b,body[data-theme=beton] .pen,body[data-theme=beton] .contact a,body[data-theme=beton] .addimg,body[data-theme=beton] .diff b,
+  body[data-theme=beton] .floor:hover .nm{color:var(--acc-t)}
+  body[data-theme=beton] .floor:hover,body[data-theme=beton] .floor.hot,body[data-theme=beton] .rooms li.on{background:rgba(31,68,176,.22);border-color:rgba(123,156,245,.55)}
+  body[data-theme=beton] .lchip.on{border-color:rgba(255,255,255,.35)}
+  body[data-theme=beton] .pen.man{background:rgba(31,68,176,.45);border-color:var(--acc-t)}
 
   /* Nordisch: hell, salbei, freundlich */
   body[data-theme=nordisch]{--bg:#e8eee9;--ink:#1f2a24;--muted:#617068;--line:rgba(30,50,40,.13);--card:rgba(250,252,250,.9);--accent:#3f7d5c;--accent2:#3f7d5c;--on-accent:#fff;
@@ -313,7 +319,7 @@
 <svg id="dims"></svg>
 <div id="labels"></div>
 <div id="layerbar"></div>
-<div id="compass" title="Norden"><svg width="34" height="34" viewBox="-17 -17 34 34" id="compassRose"><path d="M0 -13 L5 3 L0 0 L-5 3 Z" fill="#f0a86a"/><path d="M0 13 L5 3 L0 0 L-5 3 Z" fill="rgba(255,255,255,.35)"/><text x="0" y="-5.5" text-anchor="middle" font-size="0" fill="#fff">N</text></svg></div>
+<div id="compass" title="Norden"><svg width="34" height="34" viewBox="-17 -17 34 34" id="compassRose"><path d="M0 -13 L5 3 L0 0 L-5 3 Z" style="fill:var(--acc-t,#f0a86a)"/><path d="M0 13 L5 3 L0 0 L-5 3 Z" fill="rgba(255,255,255,.35)"/><text x="0" y="-5.5" text-anchor="middle" font-size="0" fill="#fff">N</text></svg></div>
 
 <button class="sunbtn" id="sunBtn" title="Sonnenverlauf" aria-label="Sonnenverlauf">☀</button>
 <div id="sunPanel">
@@ -1676,7 +1682,7 @@ function setElem(E){
     g.setAttribute('position', pc.mesh.geometry.attributes.position);
     g.setAttribute('normal', pc.mesh.geometry.attributes.normal);
     g.setIndex(new THREE.BufferAttribute(pc.mesh.geometry.index.array.slice(pc.start, pc.start + pc.count), 1));
-    const mat = new THREE.MeshBasicMaterial({ color: '#ffb070', transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, side: THREE.DoubleSide });
+    const mat = new THREE.MeshBasicMaterial({ color: (THEMES[THEME].hi || [])[0] || '#ffb070', transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, side: THREE.DoubleSide });
     mat.clippingPlanes = pc.mesh.material.clippingPlanes || null;
     const m = new THREE.Mesh(g, mat); m.renderOrder = 5; m.userData.hi = true;
     pc.mesh.parent.add(m); elemHi.push(m);
@@ -1876,7 +1882,8 @@ const HOT = new THREE.Color('#8a4512'), BLACK = new THREE.Color(0);
 function setHover(i){
   if (!model || i === hovered) return;
   hovered = i;
-  model.S.forEach((st, k) => { for (const m of st.solid) m.emissive.copy(k === i ? HOT : BLACK); });
+  const hot = THEMES[THEME].hi ? new THREE.Color(THEMES[THEME].hi[2]) : HOT;
+  model.S.forEach((st, k) => { for (const m of st.solid) m.emissive.copy(k === i ? hot : BLACK); });
   document.querySelectorAll('.floor').forEach(b => b.classList.toggle('hot', b._i === i));
   for (const l of storeyLabels) l.d.classList.toggle('hot', l.i === i);
 }
@@ -2112,7 +2119,7 @@ function frame(now){
       const bottom = edges.reduce((m, x) => x.my > m.my ? x : m), left = edges.reduce((m, x) => x.mx < m.mx ? x : m);
       for (const ed of [bottom, left]){
         const out = ((ed.mx - cxS) * -(ed.b[1] - ed.a[1]) + (ed.my - cyS) * (ed.b[0] - ed.a[0])) > 0 ? 34 : -34;
-        svg += dimLine('#f0a86a', ed.a, ed.b, fmt(fp.lens[ed.e], 2) + ' m', out);
+        svg += dimLine((THEMES[THEME].hi || [])[0] || '#f0a86a', ed.a, ed.b, fmt(fp.lens[ed.e], 2) + ' m', out);
       }
     }
   }
@@ -2121,7 +2128,7 @@ function frame(now){
     const yy = Math.min(o.maxY, model.S[E.si].cutY) + model.S[E.si].group.position.y + 0.02;
     const a = project(tmp.set(o.cx - o.U[0] * o.L / 2, yy, o.cz - o.U[1] * o.L / 2)), b = project(tmp.set(o.cx + o.U[0] * o.L / 2, yy, o.cz + o.U[1] * o.L / 2));
     const len = /^IFC(WINDOW|DOOR)/.test(E.tn) && elemInfo(E).w ? elemInfo(E).w : o.L;
-    svg += dimLine('#ffd3a8', a, b, fmt(len, 2) + ' m', 22);
+    svg += dimLine((THEMES[THEME].hi || [])[1] || '#ffd3a8', a, b, fmt(len, 2) + ' m', 22);
   }
   dimsEl.innerHTML = svg;
   // Kompass
@@ -2471,7 +2478,7 @@ async function boot(){
     else MODE = 'editor';
   }
   EDIT = MODE === 'editor';
-  applyTheme((SERVER && SERVER.design && SERVER.design.theme) || 'schweiz');
+  applyTheme((SERVER && SERVER.design && SERVER.design.theme) || 'beton');
   REAL = !!(SERVER && SERVER.design && SERVER.design.realistic);
   applyMode();
   if (MODE === 'editor'){
@@ -2490,17 +2497,17 @@ const THEMES = {
     sky: ['#e6e7e9', '#f1f1f0', '#fbfbfa', '#dcdcd9'], fog: '#efefed', ground: '#e2e2df', sun: ['#ffffff', 2.4], hemi: ['#ffffff', '#c9c9c4', 1.05], env: 0.45, exposure: 1.0, glow: 0.02 },
   atelier: { label: 'Atelier', desc: 'Warm, Papier & Serifen, ruhig', light: true,
     sky: ['#e9dfd2', '#f2ebe1', '#f8f3ec', '#dcd0bf'], fog: '#efe7dc', ground: '#d8ccba', sun: ['#ffe4c4', 2.6], hemi: ['#fff6ea', '#bfae96', 0.95], env: 0.4, exposure: 1.0, glow: 0.05 },
-  beton: { label: 'Beton', desc: 'Dunkel, technisch, kantig', light: false,
+  beton: { label: 'Beton', desc: 'Dunkel, technisch, kantig – Akzent Dunkelblau', light: false, hi: ['#4f7cff', '#9db5ff', '#1a3a8f'],
     sky: ['#0f1011', '#18191b', '#2a2b2e', '#0b0b0c'], fog: '#1b1c1e', ground: '#19191a', sun: ['#f4f4f0', 2.3], hemi: ['#9aa0a8', '#2a2a2a', 0.7], env: 0.35, exposure: 1.05, glow: 0.06 },
   nordisch: { label: 'Nordisch', desc: 'Hell, salbeigrün, freundlich', light: true,
     sky: ['#c9dbe1', '#dfe9ea', '#eef3ef', '#d2dccd'], fog: '#e6ede8', ground: '#cbd6c5', sun: ['#fff3df', 2.6], hemi: ['#f4fbff', '#b5c2ae', 1.0], env: 0.45, exposure: 1.0, glow: 0.04 },
   abend: { label: 'Abend', desc: 'Dunkel mit Abendhimmel (bisher)', light: false,
     sky: ['#0b1430', '#3a4772', '#f0a067', '#151720'], fog: '#3b3442', ground: '#1c1f27', sun: ['#ffb37a', 3.0], hemi: ['#a9bcff', '#4b3a2e', 0.7], env: 0.35, exposure: 1.05, glow: 0.18 },
 };
-let THEME = 'schweiz';
+let THEME = 'beton';
 function applyTheme(name){
   const changed = THEME !== name;
-  THEME = THEMES[name] ? name : 'schweiz';
+  THEME = THEMES[name] ? name : 'beton';
   const T = THEMES[THEME];
   document.body.dataset.theme = THEME;
   const u = sky.material.uniforms;

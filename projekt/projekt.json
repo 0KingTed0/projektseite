@@ -27,5 +27,8 @@
  "editor": {
   "enabled": true,
   "pw": null
+ },
+ "design": {
+  "theme": "beton"
  }
 }
