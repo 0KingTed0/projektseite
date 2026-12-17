@@ -287,6 +287,28 @@
   .tcard .sw3{height:64px;display:flex}
   .tcard .sw3 i{flex:1}
   .tcard div{padding:8px 10px} .tcard b{display:block;font-size:14px} .tcard span{font-size:11.5px;color:var(--muted)}
+  /* Parameterabgleich */
+  .mapbox{max-width:980px!important}
+  .msearch{width:100%;background:var(--btn);color:var(--ink);border:1px solid var(--line);padding:10px 12px;font-size:14px;margin:10px 0 12px}
+  .maplayout{display:grid;grid-template-columns:230px 1fr;gap:16px;min-height:340px}
+  #mapCats{display:flex;flex-direction:column;gap:4px;max-height:56vh;overflow:auto;padding-right:4px}
+  .mcat{appearance:none;text-align:left;border:1px solid var(--line);background:var(--btn);color:var(--ink);padding:9px 11px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+  .mcat.on{border-color:var(--acc-t,var(--accent));background:color-mix(in srgb,var(--accent) 22%,transparent)}
+  .mcat b{color:var(--acc-t,var(--accent));font-weight:600}
+  #mapFields{max-height:56vh;overflow:auto;display:grid;gap:6px}
+  .mfield{display:grid;grid-template-columns:1fr 300px auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);background:var(--btn)}
+  .mlab{display:flex;flex-direction:column;gap:3px;min-width:0} .mlab .small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .combo{position:relative;display:flex;flex-direction:column;gap:4px}
+  .cbtn{text-align:left;display:flex;justify-content:space-between;gap:8px;white-space:nowrap;min-width:0}
+  .cbtn .ct{overflow:hidden;text-overflow:ellipsis}
+  .mfield.mapped{border-color:var(--acc-t,var(--accent))}
+  .cpop{position:absolute;z-index:70;top:40px;left:0;right:0;min-width:320px;background:var(--surface2);border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.35);padding:8px}
+  .cpop input{width:100%;background:var(--btn);color:var(--ink);border:1px solid var(--line);padding:8px 10px;font-size:13.5px}
+  .cpop ul{list-style:none;margin:6px 0 0;padding:0;max-height:280px;overflow:auto}
+  .cpop li{padding:7px 9px;cursor:pointer;display:flex;flex-direction:column;gap:2px;font-size:13px}
+  .cpop li:hover,.cpop li.on{background:color-mix(in srgb,var(--accent) 25%,transparent)}
+  @media (max-width:820px){ .maplayout{grid-template-columns:1fr} #mapCats{flex-direction:row;overflow-x:auto;max-height:none} .mcat{flex:none}
+    .mfield{grid-template-columns:1fr} .cpop{min-width:0} }
   /* IFC-Fenster */
   .modbtn b{margin-left:6px;font-size:11px;background:var(--accent);color:var(--on-accent);padding:1px 6px;border-radius:9px}
   .dropzone{border:2px dashed var(--line);padding:18px;text-align:center;color:var(--muted);font-size:13.5px;margin-top:14px;cursor:pointer;transition:all .2s}
@@ -342,6 +364,7 @@
   <span id="draftState" class="ed-only"></span>
   <span style="flex:1"></span>
   <div class="toggle ed-only" id="previewToggle" role="switch" tabindex="0" title="So sieht es der Bauherr"><span class="sw"></span><span>Bauherr-<span class="lbl-long">Vorschau</span><span class="lbl-short">Sicht</span></span></div>
+  <button class="btn ed-only" id="mapBtn" title="Festlegen, welcher IFC-Parameter welches Feld füllt"><span class="lbl-long">Parameter&shy;abgleich</span><span class="lbl-short">Parameter</span></button>
   <button class="btn ed-only" id="designBtn" title="Design wählen">Design</button>
   <button class="btn ed-only modbtn" id="modelsBtn" title="Alle IFC-Modelle anzeigen und austauschen">IFC<b id="modCount">0</b></button>
   <button class="btn ed-only" id="uploadBtn">+ IFC</button>
@@ -421,6 +444,13 @@
   <div class="themes" id="themeList"></div>
   <label class="chk"><input type="checkbox" id="realDefault"> Bauherr sieht beim Öffnen die Ansicht „Realistisch“</label>
   <div class="mbtns"><span style="flex:1"></span><button class="btn primary" id="designClose">Fertig</button></div>
+</div></div>
+<div class="overlay dlg" id="mapDlg"><div class="box mapbox">
+  <div class="eyebrow">Bearbeiter</div><h2 style="font-size:32px">Parameterabgleich</h2>
+  <p class="small">Lege je Kategorie fest, aus welchem IFC-Parameter ein Feld gelesen wird. Das gilt für alle Objekte der Kategorie. Einzelne Werte kannst du weiterhin direkt am Objekt mit dem Stift ändern – die gehen immer vor.</p>
+  <input type="text" id="mapSearch" class="msearch" placeholder="Kategorie oder Feld suchen, z. B. Boden, Fenster, U-Wert…" aria-label="Suchen">
+  <div class="maplayout"><nav id="mapCats"></nav><div><div class="small" id="mapTitle" style="margin:2px 0 8px"></div><div id="mapFields"></div></div></div>
+  <div class="mbtns"><button class="btn" id="mapReset">Kategorie zurücksetzen</button><span style="flex:1"></span><button class="btn primary" id="mapClose">Fertig</button></div>
 </div></div>
 <div class="overlay" id="lightbox"><img id="lbImg" alt=""></div>
 <div class="overlay dlg" id="fieldDlg"><div class="box">
@@ -979,6 +1009,11 @@ function buildModel(){
       const st = S[si]; if (!st) continue;
       const info = analyseSpace(sp, center); if (!info) continue;
       Object.assign(sp, info, { si, P: [-info.U[1], info.U[0]], layer: l });
+      const mt = PROJ.mapping['raum.typ'];
+      if (mt && mt.src){
+        const v = readSourceRaw({ kind: 'room', sp }, mt.src);
+        if (v != null && v !== ''){ const k = classify(v); sp.kind = k; sp.source = k ? srcLabel(mt.src) : `${srcLabel(mt.src)} (Wert „${v}“ nicht erkannt)`; }
+      }
       st.spaces.push(sp); spaceCount++;
     }
   }
@@ -1208,20 +1243,22 @@ function fmtVal(v){
 function sourcesOf(ent){
   const out = [];
   if (ent.kind === 'project'){
-    for (const [k, v] of Object.entries(model.attr || {})) if (v) out.push({ src: 'pa:' + k, label: k, value: String(v) });
+    for (const [k, v] of Object.entries(model.attr || {})) if (v) out.push({ src: 'pa:' + k, label: k, value: String(v), raw: v });
     return out;
   }
   const props = ent.kind === 'room' ? ent.sp.props : elemInfo(ent.E).props;
-  for (const p of props) out.push({ src: `p:${p.pset}|${p.name}`, label: `${p.pset} · ${p.name}`, value: fmtVal(p.value) });
+  for (const p of props) out.push({ src: `p:${p.pset}|${p.name}`, label: `${p.pset} · ${p.name}`, value: fmtVal(p.value), raw: p.value });
   const attrs = ent.kind === 'room' ? ent.sp.attrs : elemInfo(ent.E).attrs;
-  for (const [k, v] of Object.entries(attrs || {})) if (v != null && v !== '') out.push({ src: 'a:' + k, label: `Attribut · ${k}`, value: fmtVal(v) });
-  if (ent.kind === 'elem' && elemInfo(ent.E).material) out.push({ src: 'mat', label: 'Materialzuordnung', value: elemInfo(ent.E).material });
+  for (const [k, v] of Object.entries(attrs || {})) if (v != null && v !== '') out.push({ src: 'a:' + k, label: `Attribut · ${k}`, value: fmtVal(v), raw: v });
+  if (ent.kind === 'elem' && elemInfo(ent.E).material) out.push({ src: 'mat', label: 'Materialzuordnung', value: elemInfo(ent.E).material, raw: elemInfo(ent.E).material });
   return out;
 }
 function readSource(ent, src){
   const s = sourcesOf(ent).find(x => x.src === src);
   return s ? s.value : '';
 }
+function readSourceRaw(ent, src){ const s = sourcesOf(ent).find(x => x.src === src); return s ? s.raw : null; }
+const srcLabel = (src) => src.replace(/^p:/, '').replace('|', ' · ').replace(/^a:/, 'Attribut · ').replace(/^pa:/, '').replace(/^mat$/, 'Materialzuordnung');
 const entGid = (ent) => ent.kind === 'project' ? 'project' : ent.kind === 'room' ? (ent.sp.gid || 'room:' + ent.sp.id) : (elemInfo(ent.E).gid || 'elem:' + ent.E.ei);
 const entGroup = (ent) => ent.kind === 'project' ? 'projekt' : ent.kind === 'room' ? 'raum' : typeDE(ent.E, elemInfo(ent.E));
 const entTitle = (ent) => ent.kind === 'project' ? 'Projekt' : ent.kind === 'room' ? `Raum ${ent.sp.number} ${ent.sp.name}` : elemTitle(ent.E).title;
@@ -1231,7 +1268,12 @@ function field(ent, key, label, auto, opts = {}){
   const gid = entGid(ent), group = entGroup(ent), mapKey = `${group}.${key}`;
   const m = PROJ.mapping[mapKey] || {};
   let a = auto || { value: '', src: '' };
-  if (m.src){ a = { value: readSource(ent, m.src), src: m.src.replace(/^p:/, '').replace('|', ' · ').replace(/^a:/, 'Attribut · ').replace(/^pa:/, '').replace(/^mat$/, 'Materialzuordnung'), mapped: true }; }
+  if (m.src){
+    const raw = readSourceRaw(ent, m.src);
+    let v = raw == null || raw === '' ? '' : fmtVal(raw);
+    if (v && opts.fmt){ try { v = String(opts.fmt(raw)); } catch(e){} }
+    a = { value: v, src: srcLabel(m.src), mapped: true };
+  }
   const o = ovGet(gid);
   const manual = o[key] != null;
   return { ent, key, label, gid, group, mapKey, auto: a, defAuto: auto || { value: '', src: '' }, value: manual ? o[key] : a.value, manual,
@@ -1288,9 +1330,9 @@ function roomFields(sp){
   const k = sp.kind ? KINDS[sp.kind] : null;
   return {
     facts: [
-      field(R, 'flaeche', 'Fläche', { value: fmt(sp.area, 1) + ' m²', src: geo }),
+      field(R, 'flaeche', 'Fläche', { value: fmt(sp.area, 1) + ' m²', src: geo }, { fmt: v => isFinite(+v) ? fmt(+v, 1) + ' m²' : v }),
       field(R, 'masse', 'Maße in m', { value: `${fmt(sp.L, 2)} × ${fmt(sp.S, 2)}`, src: geo }),
-      field(R, 'hoehe', 'Raumhöhe', { value: fmt(sp.maxY - sp.minY, 2) + ' m', src: geo }),
+      field(R, 'hoehe', 'Raumhöhe', { value: fmt(sp.maxY - sp.minY, 2) + ' m', src: geo }, { fmt: v => isFinite(+v) ? fmt(+v > 50 ? +v / 1000 : +v, 2) + ' m' : v }),
       field(R, 'fenster', wins.length ? 'Fenster' : 'Fenster', { value: wins.length ? `${wins.length} · ${dirs.join(' & ')}` : '', src: 'Fenster im Raum, Richtung über Nordpfeil' }),
     ],
     rows: [
@@ -1315,8 +1357,10 @@ function elemFieldsAll(E){
   const seen = new Set();
   for (const p of info.props){
     const k = norm(p.name);
-    if (PROP_DE[k] && !seen.has(k)){ seen.add(k); rows.push(field(X, k, PROP_DE[k][0], { value: PROP_DE[k][1](p.value), src: `${p.pset} · ${p.name}` })); }
+    if (PROP_DE[k] && !seen.has(k)){ seen.add(k); rows.push(field(X, k, PROP_DE[k][0], { value: PROP_DE[k][1](p.value), src: `${p.pset} · ${p.name}` }, { fmt: PROP_DE[k][1] })); }
   }
+  const grp = entGroup(X);
+  for (const k of Object.keys(PROP_DE)) if (!seen.has(k) && (PROJ.mapping[`${grp}.${k}`] || {}).src) rows.push(field(X, k, PROP_DE[k][0], { value: '', src: 'nicht im Modell' }, { fmt: PROP_DE[k][1] }));
   for (const p of info.props){
     if (/^pset_|^qto_|raumdaten/i.test(p.pset || '') || PROP_DE[norm(p.name)]) continue;
     rows.push(field(X, 'p_' + norm(p.name), p.name, { value: fmtVal(p.value), src: `${p.pset} · ${p.name}` }));
@@ -2841,6 +2885,121 @@ async function shrinkImage(file){
   return new Uint8Array(await blob.arrayBuffer());
 }
 $('lightbox').onclick = () => $('lightbox').classList.remove('show');
+
+/* ------------------------------------------------------------------ *
+ *  Parameterabgleich: je Kategorie festlegen, welcher IFC-Parameter    *
+ *  ein Feld füllt (gilt für alle Objekte der Kategorie)               *
+ * ------------------------------------------------------------------ */
+let MAP_GROUPS = [], mapSel = 0;
+function mapGroups(){
+  const groups = [{ id: 'projekt', label: 'Projekt', kind: 'project', ents: [projectEnt()] },
+                  { id: 'raum', label: 'Räume', kind: 'room', ents: model.S.flatMap(s => s.spaces).map(roomEnt) }];
+  const by = new Map();
+  for (const E of ELEMS){ const g = typeDE(E, elemInfo(E)); if (!by.has(g)) by.set(g, []); by.get(g).push(elemEnt(E)); }
+  [...by.entries()].sort((a, b) => ((b[1][0].E.sys === 'arc') - (a[1][0].E.sys === 'arc')) || b[1].length - a[1].length)
+    .forEach(([g, ents]) => groups.push({ id: g, label: g, kind: 'elem', ents, sys: ents[0].E.sys }));
+  return groups.filter(g => g.ents.length);
+}
+function mapFields(G){
+  if (G.kind === 'project') return [['name', 'Projektname'], ['sub', 'Beschreibung'], ['address', 'Adresse'], ['kontakt', 'Kontakt (E-Mail)']];
+  if (G.kind === 'room') return [['name', 'Raumname'], ['typ', 'Raumtyp – steuert Farbe & Beispielmöbel'], ['boden', 'Boden'], ['waende', 'Wände'], ['decke', 'Decke'], ['flaeche', 'Fläche'], ['hoehe', 'Raumhöhe']];
+  const dims = elemDims(G.ents[0].E).map(([k]) => ['dim_' + norm(k), k]);
+  return [['titel', 'Bezeichnung'], ['material', 'Material'], ...dims, ...Object.entries(PROP_DE).map(([k, v]) => [k, v[0]])];
+}
+function mapSources(G){
+  const m = new Map();
+  for (const ent of G.ents) for (const s of sourcesOf(ent)){
+    let o = m.get(s.src); if (!o){ o = { src: s.src, label: s.label, n: 0, sample: '' }; m.set(s.src, o); }
+    o.n++; if (!o.sample && s.value) o.sample = s.value;
+  }
+  return [...m.values()].sort((a, b) => b.n - a.n || a.label.localeCompare(b.label, 'de'));
+}
+function currentFieldOf(G, key, label){
+  // erster Treffer mit Wert, für die Vorschau
+  for (const ent of G.ents.slice(0, 60)){
+    let F = null;
+    if (G.kind === 'project') F = projectFields()[key];
+    else if (G.kind === 'room'){ const R = roomFields(ent.sp); F = [...R.facts, ...R.rows].find(x => x.key === key) || (key === 'name' ? field(ent, 'name', 'Raumname', { value: ent.sp.name, src: 'Attribut · LongName' }) : null); }
+    else { const X = elemFieldsAll(ent.E); F = [X.title, ...X.dims, ...X.rows].find(x => x.key === key); }
+    if (F && F.auto && F.auto.value) return F;
+  }
+  return null;
+}
+function openMapping(){ MAP_GROUPS = mapGroups(); mapSel = Math.min(mapSel, MAP_GROUPS.length - 1); renderMapCats(); renderMapFields(); $('mapDlg').classList.add('show'); }
+function renderMapCats(){
+  const q = norm($('mapSearch').value || '');
+  $('mapCats').innerHTML = MAP_GROUPS.map((G, i) => {
+    const n = mapFields(G).filter(([k]) => (PROJ.mapping[`${G.id}.${k}`] || {}).src).length;
+    const hit = !q || norm(G.label).includes(q) || mapFields(G).some(([, l]) => norm(l).includes(q));
+    return hit ? `<button class="mcat${i === mapSel ? ' on' : ''}" data-i="${i}"><span>${esc(G.label)}</span><span class="small">${G.ents.length}${n ? ` · <b>${n} zugeordnet</b>` : ''}</span></button>` : '';
+  }).join('');
+  $('mapCats').querySelectorAll('.mcat').forEach(b => b.onclick = () => { mapSel = +b.dataset.i; renderMapCats(); renderMapFields(); });
+}
+function renderMapFields(){
+  const G = MAP_GROUPS[mapSel]; if (!G) return;
+  const srcs = mapSources(G), q = norm($('mapSearch').value || '');
+  const fields = mapFields(G).filter(([, l]) => !q || norm(l).includes(q) || norm(G.label).includes(q));
+  $('mapTitle').textContent = `${G.label} · ${G.ents.length} ${G.kind === 'room' ? 'Räume' : G.kind === 'project' ? 'Projekt' : 'Bauteile'}`;
+  $('mapFields').innerHTML = fields.map(([key, label]) => {
+    const mk = `${G.id}.${key}`, m = PROJ.mapping[mk] || {};
+    const F = currentFieldOf(G, key, label);
+    const cov = m.src ? G.ents.filter(ent => { const v = readSourceRaw(ent, m.src); return v != null && v !== ''; }).length : null;
+    return `<div class="mfield${m.src ? ' mapped' : ''}" data-key="${esc(key)}">
+      <div class="mlab"><b>${esc(label)}</b><span class="small">${F ? 'z. B. „' + esc(String(F.auto.value).slice(0, 60)) + '“' : 'noch kein Wert'}${F && !m.src ? ' · ' + esc(F.auto.src || '') : ''}</span></div>
+      <div class="combo"><button class="btn cbtn" data-key="${esc(key)}"><span class="ct">${m.src ? esc(srcLabel(m.src)) : 'Automatisch (Standard)'}</span><span>▾</span></button>
+        ${cov != null ? `<span class="small">Wert vorhanden in ${cov} von ${G.ents.length}</span>` : ''}</div>
+      <label class="chk" title="Für den Bauherrn überall ausblenden"><input type="checkbox" data-hide="${esc(key)}"${m.hidden ? ' checked' : ''}> ausblenden</label>
+    </div>`;
+  }).join('') || '<p class="small">Kein Feld passt zur Suche.</p>';
+  $('mapFields').querySelectorAll('.cbtn').forEach(b => b.onclick = (e) => { e.stopPropagation(); openCombo(b, G, b.dataset.key, srcs); });
+  $('mapFields').querySelectorAll('[data-hide]').forEach(c => c.onchange = () => setMapping(G, c.dataset.hide, undefined, c.checked));
+}
+function openCombo(btn, G, key, srcs){
+  closeCombo();
+  const pop = document.createElement('div'); pop.className = 'cpop'; pop.id = 'cpop';
+  pop.innerHTML = `<input type="text" placeholder="Parameter suchen, z. B. Boden, FloorCovering, U-Wert…" aria-label="Parameter suchen"><ul></ul>`;
+  btn.parentElement.appendChild(pop);
+  const inp = pop.querySelector('input'), ul = pop.querySelector('ul');
+  const cur = (PROJ.mapping[`${G.id}.${key}`] || {}).src || '';
+  const draw = () => {
+    const q = norm(inp.value);
+    const list = [{ src: '', label: 'Automatisch (Standard)', n: null, sample: '' }, ...srcs].filter(s => !q || norm(s.label + ' ' + s.sample).includes(q)).slice(0, 250);
+    ul.innerHTML = list.map(s => `<li data-src="${esc(s.src)}" class="${s.src === cur ? 'on' : ''}"><b>${esc(s.label)}</b><span class="small">${s.n != null ? `${s.n} von ${G.ents.length}` : 'Vorgabe der Seite'}${s.sample ? ' · ' + esc(String(s.sample).slice(0, 50)) : ''}</span></li>`).join('') || '<li class="small">Nichts gefunden.</li>';
+    ul.querySelectorAll('li[data-src]').forEach(li => li.onclick = () => { closeCombo(); setMapping(G, key, li.dataset.src); });
+  };
+  inp.oninput = draw; draw(); setTimeout(() => inp.focus(), 30);
+  inp.onkeydown = (e) => { if (e.key === 'Escape') closeCombo(); if (e.key === 'Enter'){ const li = ul.querySelector('li[data-src]'); if (li) li.click(); } };
+}
+function closeCombo(){ const p = $('cpop'); if (p) p.remove(); }
+document.addEventListener('click', (e) => { if (!e.target.closest('.cpop') && !e.target.closest('.cbtn')) closeCombo(); });
+async function setMapping(G, key, src, hidden){
+  const mk = `${G.id}.${key}`, m = PROJ.mapping[mk] || {};
+  if (src !== undefined){ if (src) m.src = src; else delete m.src; }
+  if (hidden !== undefined){ if (hidden) m.hidden = true; else delete m.hidden; }
+  if (Object.keys(m).length) PROJ.mapping[mk] = m; else delete PROJ.mapping[mk];
+  saveDraft();
+  if (G.id === 'raum' && key === 'typ' && src !== undefined){ await rebuild(); MAP_GROUPS = mapGroups(); }
+  else { buildFloors(); refreshPanels(); }
+  renderMapCats(); renderMapFields();
+}
+function refreshPanels(){
+  if (!model) return;
+  fillOverview();
+  if (view.mode === 'storey') fillStoreyPanel();
+  if (view.room) showRoomDetail(view.room); else if (view.elem) showElemDetail(view.elem);
+  buildRoomLabels(); markRoom();
+}
+$('mapBtn').onclick = openMapping;
+$('mapClose').onclick = () => { closeCombo(); $('mapDlg').classList.remove('show'); };
+$('mapReset').onclick = () => {
+  const G = MAP_GROUPS[mapSel]; if (!G) return;
+  if (!$('mapReset').dataset.armed){ $('mapReset').dataset.armed = '1'; $('mapReset').textContent = 'Wirklich zurücksetzen?'; setTimeout(() => { delete $('mapReset').dataset.armed; $('mapReset').textContent = 'Kategorie zurücksetzen'; }, 3000); return; }
+  delete $('mapReset').dataset.armed; $('mapReset').textContent = 'Kategorie zurücksetzen';
+  const typ = G.id === 'raum' && PROJ.mapping['raum.typ'];
+  for (const [k] of mapFields(G)) delete PROJ.mapping[`${G.id}.${k}`];
+  saveDraft(); if (typ) rebuild().then(() => { MAP_GROUPS = mapGroups(); renderMapCats(); renderMapFields(); }); else { buildFloors(); refreshPanels(); renderMapCats(); renderMapFields(); }
+};
+$('mapSearch').oninput = () => { renderMapCats(); renderMapFields(); };
 
 resize();
 requestAnimationFrame(frame);
