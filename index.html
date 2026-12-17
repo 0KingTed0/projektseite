@@ -586,19 +586,24 @@ const KINDS = {
   flur:     { label: 'Flur',          color: '#a8a39b' },
   terrasse: { label: 'Terrasse',      color: '#7fae7a' },
   abstell:  { label: 'Abstellraum',   color: '#8d8a84' },
+  grossraum:{ label: 'Großraumbüro',  color: '#9fb3d9' },
+  besprechung:{ label: 'Besprechung', color: '#c79ad6' },
+  empfang:  { label: 'Empfang',       color: '#d9b37a' },
 };
 const norm = s => String(s).toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss');
 function classify(str){
   if (!str) return null;
   const s = norm(str);
   const R = [
+    ['grossraum', /grossraum|open ?space|openspace|teambuero|team-buero|open-?plan/], ['besprechung', /besprech|meeting|konferenz|conference/],
+    ['empfang', /empfang|foyer|lobby|rezeption|reception|eingangshalle/],
     ['kinder', /kind|child|kid|nursery/], ['wc', /\bwc\b|toilet|gaeste-?wc/],
-    ['bad', /bad|bath|dusche|shower|sanitaer/], ['kueche', /kueche|kuche|kitchen|koch/],
+    ['bad', /bad|bath|dusche|shower|sanitaer/], ['kueche', /kueche|kuche|kitchen|koch|pantry/],
     ['wohnen', /wohn|living|lounge|salon|family/], ['essen', /ess|dining/],
     ['schlafen', /schlaf|bed|eltern|master|gast|guest/], ['arbeiten', /arbeit|buero|office|study|studio/],
     ['terrasse', /terrass|balkon|loggia|terrace|balcony|dachgarten|patio/],
     ['flur', /flur|diele|gang|corridor|hall|entree|foyer|treppenhaus/],
-    ['abstell', /abstell|lager|storage|hwr|hauswirtschaft|technik|keller/],
+    ['abstell', /abstell|lager|storage|hwr|hauswirtschaft|technik|keller|server/],
   ];
   for (const [k, re] of R) if (re.test(s)) return k;
   return null;
@@ -696,7 +701,7 @@ async function parseIFC(bytes, fileName){
         if (val(b.BuildingAddress)) attr['Adresse Gebäude'] = addrStr(val(b.BuildingAddress)); } catch(e){}
   let geo = null;
   try { const s0 = line(ids(WebIFC.IFCSITE)[0]);
-        const dms = (a) => { if (!a || !a.length) return null; const v = a.map(val).map(Number); const sg = v[0] < 0 || v[1] < 0 ? -1 : 1; return sg * (Math.abs(v[0]) + Math.abs(v[1] || 0) / 60 + Math.abs(v[2] || 0) / 3600 + Math.abs(v[3] || 0) / 3.6e9); };
+        const dms = (a0) => { const a = Array.isArray(a0) ? a0 : (a0 && Array.isArray(a0.value) ? a0.value : null); if (!a || !a.length) return null; const v = a.map(val).map(Number); const sg = v[0] < 0 || v[1] < 0 ? -1 : 1; return sg * (Math.abs(v[0]) + Math.abs(v[1] || 0) / 60 + Math.abs(v[2] || 0) / 3600 + Math.abs(v[3] || 0) / 3.6e9); };
         const la = dms(s0.RefLatitude), lo = dms(s0.RefLongitude); if (la != null && lo != null && (la || lo)) geo = { lat: la, lon: lo };
         attr['IfcSite.Name'] = val(s0.Name) || ''; attr['IfcSite.LongName'] = val(s0.LongName) || '';
         if (val(s0.SiteAddress)) attr['Adresse Grundstück'] = addrStr(val(s0.SiteAddress)); } catch(e){}
@@ -1554,6 +1559,41 @@ function furnish(kind, L, S, name){
       out.push(box(0, .2, L - .3, .4, 1.9, P.steel));
       break;
     }
+    case 'grossraum': {
+      // Arbeitsplatz-Inseln: je zwei Tische gegenüber, mit Stühlen und Bildschirmen
+      const nx = Math.max(1, Math.floor((L - 1.2) / 3.6)), ny = Math.max(1, Math.floor((S - 0.8) / 3.4));
+      for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++){
+        const cu = -L / 2 + 0.6 + (L - 1.2) / nx * (i + .5), cv = 0.4 + (S - 0.8) / ny * (j + .5);
+        for (const k of [-1, 1]){
+          const du = cu + k * 0.82;
+          for (const s of [-1, 1]){
+            out.push(box(du, cv + s * .4, 1.6, .78, .04, P.white, .72), box(du - .74, cv + s * .4, .05, .7, .72, P.dark), box(du + .74, cv + s * .4, .05, .7, .72, P.dark));
+            out.push(box(du, cv + s * .06, .6, .04, .36, P.dark, .76), cyl(du, cv + s * 1.15, .28, .48, P.fabric));
+          }
+        }
+        out.push(box(cu, cv, .03, 1.6, .3, P.fabricWarm, .76));
+      }
+      out.push(...plantAt(L / 2 - .4, .4), ...plantAt(-L / 2 + .4, S - .4));
+      break;
+    }
+    case 'besprechung': {
+      const tw = Math.min(L - 2.0, 4.2), td = Math.min(S - 2.2, 1.3), tv = S / 2;
+      out.push(box(0, tv, tw, td, .05, P.wood, .72), box(0, tv, tw - .6, td * .4, .72, P.dark));
+      const n = Math.max(2, Math.floor(tw / .75));
+      for (let k = 0; k < n; k++){ const cu = -tw / 2 + tw / n * (k + .5); for (const s of [-1, 1]) out.push(cyl(cu, tv + s * (td / 2 + .4), .27, .48, P.fabric), box(cu, tv + s * (td / 2 + .62), .48, .06, .45, P.fabric, .48)); }
+      out.push(box(L / 2 - .1, tv, .06, Math.min(1.8, S - 1), 1.0, P.dark, .9), box(0, .22, Math.min(2.4, L * .4), .42, .75, P.wood));
+      break;
+    }
+    case 'empfang': {
+      const cu = -L / 2 + Math.min(2.2, L * .3);
+      out.push(box(cu, S * .45, 2.6, .7, 1.1, P.wood), box(cu, S * .45, 2.7, .8, .05, P.white, 1.1), box(cu - 1.0, S * .45 + .9, .7, .55, .75, P.white));
+      out.push(cyl(cu - 1.0, S * .45 + 1.6, .27, .48, P.dark));
+      const lu = L / 2 - Math.min(2.4, L * .3);
+      out.push(box(lu, S - .6, 2.2, .85, .42, P.fabricWarm), box(lu, S - .22, 2.2, .2, .82, P.fabricWarm), box(lu, S - 1.7, 1.1, .7, .38, P.woodDark));
+      out.push(box(lu - 1.6, S - 1.7, .8, .8, .42, P.fabric), box(lu + 1.6, S - 1.7, .8, .8, .42, P.fabric));
+      out.push(...plantAt(-L / 2 + .45, S - .45), ...plantAt(L / 2 - .45, .45), ...plantAt(0, S - .45));
+      break;
+    }
   }
   return out;
 }
@@ -1791,7 +1831,7 @@ function showRoomDetail(sp){
   if (fd.length) html += `<h3>Fenster & Türen</h3><ul class="list">${fd.map(E => { const F = elemFieldsAll(E); const d = F.dims; const u = F.rows.find(r => r.key === 'thermaltransmittance');
     return `<li data-ei="${E.ei}"><span>${esc(F.title.value)}</span><span>${esc(d[0].value.replace(' m', ''))} × ${esc(d[1].value)}${u && visible(u) ? ' · U ' + esc(String(u.value).split(' ')[0]) : ''}</span></li>`; }).join('')}</ul>`;
   const groups = groupItems(sp.items.filter(E => !/^IFC(WINDOW|DOOR|WALL|SLAB|ROOF|RAILING|COLUMN|BEAM|FOOTING|COVERING)/.test(E.tn)));
-  if (groups.length) html += `<h3>Technik im Raum</h3><ul class="list">${groups.map(([lab, els]) => `<li data-ei="${els[0].ei}"><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;background:${(SYS[els[0].sys] || SYS.oth).color}"></i>${esc(lab)}</span><span>${els.length > 1 ? els.length + '×' : '✓'}</span></li>`).join('')}</ul>`;
+  if (groups.length) html += `<h3>Ausstattung & Technik im Raum</h3><ul class="list">${groups.map(([lab, els]) => `<li data-ei="${els[0].ei}"><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;background:${(SYS[els[0].sys] || SYS.oth).color}"></i>${esc(lab)}</span><span>${els.length > 1 ? els.length + '×' : '✓'}</span></li>`).join('')}</ul>`;
   if (EDIT) html += `<p class="small" style="margin-top:16px">${k ? 'Raumtyp aus ' + esc(sp.source) + '.' : 'Kein Raumtyp im Modell – deshalb keine Beispielmöbel.'} Stift = Wert ändern, Parameter wählen oder ausblenden.</p>`;
   else html += `<p class="small" style="margin-top:16px">${sp.realFurniture ? 'Möblierung aus dem Planungsmodell.' : 'Möbel sind Beispiele zur Orientierung.'}</p>`;
   html += galleryBlock(roomEnt(sp)) + noteBlock(roomEnt(sp));
