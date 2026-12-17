@@ -287,6 +287,20 @@
   .tcard .sw3{height:64px;display:flex}
   .tcard .sw3 i{flex:1}
   .tcard div{padding:8px 10px} .tcard b{display:block;font-size:14px} .tcard span{font-size:11.5px;color:var(--muted)}
+  .hbreak{display:none!important}
+  @media (max-width:820px){
+    body.editor header{flex-wrap:wrap;overflow:visible;row-gap:8px;padding-bottom:8px}
+    body.editor .hbreak{display:block!important;flex-basis:100%;height:0}
+    body.editor header .btn{padding:7px 10px;font-size:12.5px}
+    body.editor header > span[style*="flex:1"]{display:none}
+    body.editor #layerbar{top:146px}
+    body.editor #compass{top:192px}
+    body.editor .sunbtn{top:242px}
+    body.editor #exportBtn{font-size:0} body.editor #exportBtn::after{content:"Export";font-size:12.5px}
+    body.editor #draftState,body.editor .edbadge{display:none!important}
+    body.editor #mapBtn .lbl-long{display:none} body.editor #mapBtn .lbl-short{display:inline}
+    body.editor #previewToggle .lbl-long{display:none} body.editor #previewToggle .lbl-short{display:inline}
+  }
   /* Parameterabgleich */
   .mapbox{max-width:980px!important}
   .msearch{width:100%;background:var(--btn);color:var(--ink);border:1px solid var(--line);padding:10px 12px;font-size:14px;margin:10px 0 12px}
@@ -360,6 +374,7 @@
     <span class="sw"></span><span>Realistisch</span>
   </div>
   <button class="btn" id="notesBtn" title="Meine Notizen">Notizen<b></b></button>
+  <span class="hbreak ed-only"></span>
   <span class="edbadge ed-only">Bearbeiter</span>
   <span id="draftState" class="ed-only"></span>
   <span style="flex:1"></span>
